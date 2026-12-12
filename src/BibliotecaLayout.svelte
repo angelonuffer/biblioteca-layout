@@ -1,5 +1,6 @@
 <script lang="ts">
   import '@fontsource-variable/inter';
+  import { onMount } from 'svelte';
   import type { Component } from 'svelte';
   import ArrowLeftIcon from 'phosphor-svelte/lib/ArrowLeftIcon';
   import BarraNavegação from './BarraNavegação.svelte';
@@ -15,6 +16,7 @@
     título?: string;
     seções?: {
       título: string;
+      rota?: string;
       ícone: Component;
       campos?: {
         rótulo: string;
@@ -42,6 +44,49 @@
       : seções[índiceSelecionado]?.itens?.[índiceItemSelecionado] ?? null
   );
 
+  function normalizarRota(rota: string) {
+    try {
+      return decodeURIComponent(rota).replace(/^\/+|\/+$/g, '');
+    } catch {
+      return rota.replace(/^\/+|\/+$/g, '');
+    }
+  }
+
+  function atualizarPelaUrl() {
+    const rotaAtual = normalizarRota(window.location.pathname);
+    const seção = seções.find((item) =>
+      item.rota && normalizarRota(item.rota) === rotaAtual
+    );
+
+    if (seção) {
+      seçãoSelecionada = seção.título;
+      índiceItemSelecionado = null;
+      return;
+    }
+
+    const seçãoConfigurada =
+      seções.find((item) => item.título === seçãoSelecionada) ??
+      seções[0];
+    if (seçãoConfigurada) {
+      seçãoSelecionada = seçãoConfigurada.título;
+      índiceItemSelecionado = null;
+      if (seçãoConfigurada.rota) {
+        window.history.replaceState(
+          null,
+          '',
+          `/${seçãoConfigurada.rota.replace(/^\/+|\/+$/g, '')}`
+        );
+      }
+    }
+  }
+
+  onMount(() => {
+    atualizarPelaUrl();
+    window.addEventListener('popstate', atualizarPelaUrl);
+
+    return () => window.removeEventListener('popstate', atualizarPelaUrl);
+  });
+
   function selecionarSeção(títuloSeção: string, novoÍndice: number) {
     const índiceAnterior = Math.max(
       seções.findIndex((seção) => seção.título === seçãoSelecionada),
@@ -50,6 +95,14 @@
     direçãoSeção = novoÍndice >= índiceAnterior ? 'próxima' : 'anterior';
     seçãoSelecionada = títuloSeção;
     índiceItemSelecionado = null;
+
+    const seção = seções[novoÍndice];
+    if (seção?.rota) {
+      const rota = `/${seção.rota.replace(/^\/+|\/+$/g, '')}`;
+      if (normalizarRota(window.location.pathname) !== normalizarRota(rota)) {
+        window.history.pushState({ seção: seção.rota }, '', rota);
+      }
+    }
   }
 
   function voltarParaLista() {

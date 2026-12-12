@@ -6,6 +6,7 @@ import GameControllerIcon from 'phosphor-svelte/lib/GameControllerIcon';
 const músicas = {
   título: 'Músicas',
   ícone: MusicNoteIcon,
+  rota: 'músicas',
   campos: [
     {
       rótulo: 'Título',
@@ -30,6 +31,7 @@ const músicas = {
 const filmes = {
   título: 'Filmes',
   ícone: FilmSlateIcon,
+  rota: 'filmes',
   campos: [
     {
       rótulo: 'Título',
@@ -54,6 +56,7 @@ const filmes = {
 const series = {
   título: 'Séries',
   ícone: TelevisionIcon,
+  rota: 'series',
   campos: [
     {
       rótulo: 'Título',
@@ -78,6 +81,7 @@ const series = {
 const jogos = {
   título: 'Jogos',
   ícone: GameControllerIcon,
+  rota: 'jogos',
   campos: [
     {
       rótulo: 'Título',
