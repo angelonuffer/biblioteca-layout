@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import Item from '../Item.svelte';
 
 describe('Item', () => {
-  it('edita campos de texto, número, data e lógico', async () => {
+  it('exibe os campos até iniciar a edição e salva as alterações', async () => {
     const item = {
       título: 'Original',
       ano: 1975,
@@ -22,6 +22,11 @@ describe('Item', () => {
       ],
     });
 
+    expect(screen.queryByRole('textbox', { name: 'Título' })).not.toBeInTheDocument();
+    expect(screen.getByText('Original')).toBeInTheDocument();
+
+    await fireEvent.click(screen.getByRole('button', { name: 'Editar item' }));
+
     await fireEvent.input(screen.getByRole('textbox', { name: 'Título' }), {
       target: { value: 'Atualizado' },
     });
@@ -33,11 +38,36 @@ describe('Item', () => {
     });
     await fireEvent.click(screen.getByRole('switch', { name: 'Favorita' }));
 
+    await fireEvent.click(screen.getByRole('button', { name: 'Salvar' }));
+
     expect(item).toEqual({
       título: 'Atualizado',
       ano: 1980,
       lançamento: '1980-05-01',
       favorita: true,
     });
+  });
+
+  it('cancela a edição sem alterar o item', async () => {
+    const item = {
+      título: 'Original',
+    };
+
+    render(Item, {
+      item,
+      ativo: true,
+      campos: [
+        { rótulo: 'Título', campo: 'título', tipo: 'texto' },
+      ],
+    });
+
+    await fireEvent.click(screen.getByRole('button', { name: 'Editar item' }));
+    await fireEvent.input(screen.getByRole('textbox', { name: 'Título' }), {
+      target: { value: 'Descartado' },
+    });
+    await fireEvent.click(screen.getByRole('button', { name: 'Cancelar' }));
+
+    expect(item.título).toBe('Original');
+    expect(screen.getByText('Original')).toBeInTheDocument();
   });
 });

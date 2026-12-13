@@ -1,4 +1,8 @@
 <script lang="ts">
+  import PencilSimpleIcon from 'phosphor-svelte/lib/PencilSimpleIcon';
+  import FloppyDiskIcon from 'phosphor-svelte/lib/FloppyDiskIcon';
+  import XIcon from 'phosphor-svelte/lib/XIcon';
+
   let {
     item = null,
     campos = [],
@@ -17,6 +21,34 @@
     ativo?: boolean;
     corPrimária?: string;
   } = $props();
+
+  let editando = $state(false);
+  let rascunho = $state<Record<string, unknown>>({});
+
+  $effect(() => {
+    if (!editando) {
+      rascunho = item ? { ...item } : {};
+    }
+  });
+
+  function iniciarEdição() {
+    rascunho = item ? { ...item } : {};
+    editando = true;
+  }
+
+  function cancelarEdição() {
+    rascunho = item ? { ...item } : {};
+    editando = false;
+  }
+
+  function salvarEdição() {
+    if (!item) return;
+
+    for (const campo of campos) {
+      item[campo.campo] = rascunho[campo.campo];
+    }
+    editando = false;
+  }
 
   function tipoInput(tipo?: string) {
     if (tipo === 'número' || tipo === 'numero' || tipo === 'number') {
@@ -62,8 +94,9 @@
   }
 
   function atualizarCampo(campo: string, valor: string | boolean, tipo?: string) {
-    if (item) {
-      item[campo] = tipoÉNumérico(tipo)
+    rascunho = {
+      ...rascunho,
+      [campo]: tipoÉNumérico(tipo)
         ? valor === '' || typeof valor === 'boolean'
           ? null
           : Number(valor)
@@ -73,8 +106,8 @@
             : valor
         : tipoÉLógico(tipo)
           ? Boolean(valor)
-        : valor;
-    }
+        : valor
+    };
   }
 </script>
 
@@ -84,40 +117,76 @@
   style={`--cor-primaria: ${corPrimária}`}
 >
   {#if item}
-    <form onsubmit={(event) => event.preventDefault()}>
-      {#each campos as campo}
-        <label class:campo-lógico={tipoÉLógico(campo.tipo)}>
-          <span>{campo.rótulo}</span>
-          {#if tipoÉLógico(campo.tipo)}
-            <span class="switch">
+    {#if editando}
+      <form onsubmit={(event) => {
+        event.preventDefault();
+        salvarEdição();
+      }}>
+        {#each campos as campo}
+          <label class:campo-lógico={tipoÉLógico(campo.tipo)}>
+            <span>{campo.rótulo}</span>
+            {#if tipoÉLógico(campo.tipo)}
+              <span class="switch">
+                <input
+                  type="checkbox"
+                  role="switch"
+                  aria-label={campo.rótulo}
+                  checked={Boolean(rascunho[campo.campo])}
+                  onchange={(event) => atualizarCampo(
+                    campo.campo,
+                    event.currentTarget.checked,
+                    campo.tipo
+                  )}
+                />
+                <span class="switch-trilha" aria-hidden="true">
+                  <span class="switch-pino"></span>
+                </span>
+              </span>
+            {:else}
               <input
-                type="checkbox"
-                role="switch"
-                checked={Boolean(item[campo.campo])}
-                onchange={(event) => atualizarCampo(
+                type={tipoInput(campo.tipo)}
+                aria-label={campo.rótulo}
+                value={rascunho[campo.campo] ?? ''}
+                oninput={(event) => atualizarCampo(
                   campo.campo,
-                  event.currentTarget.checked,
+                  event.currentTarget.value,
                   campo.tipo
                 )}
               />
-              <span class="switch-trilha" aria-hidden="true">
-                <span class="switch-pino"></span>
-              </span>
-            </span>
-          {:else}
-            <input
-              type={tipoInput(campo.tipo)}
-              value={item[campo.campo] ?? ''}
-              oninput={(event) => atualizarCampo(
-                campo.campo,
-                event.currentTarget.value,
-                campo.tipo
-              )}
-            />
-          {/if}
-        </label>
-      {/each}
-    </form>
+            {/if}
+          </label>
+        {/each}
+        <div class="ações">
+          <button type="button" class="botao-secundário" onclick={cancelarEdição}>
+            <XIcon size={18} weight="bold" aria-hidden="true" />
+            <span>Cancelar</span>
+          </button>
+          <button type="submit" class="botao-primário">
+            <FloppyDiskIcon size={18} weight="bold" aria-hidden="true" />
+            <span>Salvar</span>
+          </button>
+        </div>
+      </form>
+    {:else}
+      <dl>
+        {#each campos as campo}
+          <div class:campo-lógico={tipoÉLógico(campo.tipo)}>
+            <dt>{campo.rótulo}</dt>
+            {#if tipoÉLógico(campo.tipo)}
+              <dd>{rascunho[campo.campo] ? 'Sim' : 'Não'}</dd>
+            {:else}
+              <dd>{rascunho[campo.campo] ?? '—'}</dd>
+            {/if}
+          </div>
+        {/each}
+      </dl>
+      <div class="ações">
+        <button type="button" class="botao-primário botao-editar" onclick={iniciarEdição}>
+          <PencilSimpleIcon size={18} weight="bold" aria-hidden="true" />
+          <span>Editar item</span>
+        </button>
+      </div>
+    {/if}
   {/if}
 </article>
 
@@ -148,6 +217,80 @@
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
+  }
+
+  .item dl {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin: 0 0 16px;
+  }
+
+  .item dl div {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .item dt {
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  .item dd {
+    min-height: 42px;
+    margin: 0;
+    box-sizing: border-box;
+    border-radius: 8px;
+    padding: 10px;
+    background-color: rgb(221 221 221 / 55%);
+  }
+
+  .item dl div.campo-lógico {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .item dl div.campo-lógico dd {
+    min-height: 0;
+    padding: 0;
+    background: transparent;
+  }
+
+  .item .ações {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+
+  .item button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 42px;
+    border: 0;
+    border-radius: 8px;
+    padding: 8px 14px;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .item .botao-primário {
+    background: var(--cor-primaria);
+    color: #fff;
+  }
+
+  .item .botao-secundário {
+    background: #ddd;
+    color: inherit;
+  }
+
+  .item .botao-editar {
+    width: auto;
+    margin-left: auto;
   }
 
   .item input {
@@ -223,6 +366,18 @@
   @media (prefers-color-scheme: dark) {
     .item input {
       background-color: #222;
+    }
+
+    .item dd {
+      background-color: rgb(34 34 34 / 55%);
+    }
+
+    .item dl div.campo-lógico dd {
+      background: transparent;
+    }
+
+    .item .botao-secundário {
+      background: #333;
     }
 
     .item .switch-trilha {
