@@ -1,4 +1,6 @@
 <script lang="ts">
+  import MagnifyingGlassIcon from 'phosphor-svelte/lib/MagnifyingGlassIcon';
+
   let {
     itens = [],
     índiceSelecionado = $bindable<number | null>(null),
@@ -190,6 +192,11 @@
   onpointercancel={cancelarArrasto}
 >
   <div class="busca">
+    <MagnifyingGlassIcon
+      size={18}
+      weight="bold"
+      aria-hidden="true"
+    />
     <input
       type="search"
       placeholder="Buscar"
@@ -236,7 +243,17 @@
   }
 
   .busca {
+    position: relative;
     flex: 0 0 auto;
+  }
+
+  .busca :global(svg) {
+    position: absolute;
+    z-index: 1;
+    top: 50%;
+    left: 10px;
+    transform: translateY(-50%);
+    pointer-events: none;
   }
 
   .busca input {
@@ -245,7 +262,7 @@
     min-height: 42px;
     border: 0;
     border-radius: 8px;
-    padding: 8px 10px;
+    padding: 8px 10px 8px 36px;
     background-color: rgb(255 255 255 / 55%);
     color: inherit;
     font: inherit;
