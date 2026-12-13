@@ -3,6 +3,7 @@
 
   let {
     itens = [],
+    campos = [],
     índiceSelecionado = $bindable<number | null>(null),
     direçãoSeção = 'próxima',
     aoNavegarSeção = () => false,
@@ -11,6 +12,11 @@
     itens?: {
       título?: string;
       [key: string]: unknown;
+    }[];
+    campos?: {
+      rótulo: string;
+      campo: string;
+      tipo?: string;
     }[];
     índiceSelecionado?: number | null;
     direçãoSeção?: 'próxima' | 'anterior';
@@ -158,6 +164,40 @@
       .toLowerCase();
   }
 
+  function formatarValor(valor: unknown) {
+    if (valor === null || valor === undefined || valor === '') return '';
+    if (typeof valor === 'boolean') return valor ? 'Sim' : 'Não';
+    return String(valor);
+  }
+
+  function camposCorrespondentes(item: { [key: string]: unknown }, busca: string) {
+    if (!busca) return [];
+    if (normalizarTexto(item.título).includes(busca)) return [];
+
+    const camposConfigurados = campos
+      .filter((campo) => campo.campo !== 'título')
+      .filter((campo) => {
+        const valor = formatarValor(item[campo.campo]);
+        return normalizarTexto(valor).includes(busca);
+      })
+      .map((campo) => ({
+        rótulo: campo.rótulo,
+        valor: formatarValor(item[campo.campo]),
+      }));
+
+    if (camposConfigurados.length > 0) return camposConfigurados;
+
+    return Object.entries(item)
+      .filter(([chave, valor]) => {
+        if (chave === 'título') return false;
+        return normalizarTexto(valor).includes(busca);
+      })
+      .map(([chave, valor]) => ({
+        rótulo: chave,
+        valor: formatarValor(valor),
+      }));
+  }
+
   let itensFiltrados = $derived(
     itens
       .map((item, índice) => ({ item, índice }))
@@ -222,6 +262,9 @@
         {#if item.título}
           <h2>{item.título}</h2>
         {/if}
+        {#each camposCorrespondentes(item, normalizarTexto(termoBusca).trim()) as campoCorrespondente}
+          <p class="campo-resultado">{campoCorrespondente.rótulo}: {campoCorrespondente.valor}</p>
+        {/each}
       </button>
     {/each}
   {:else}
@@ -284,7 +327,9 @@
     flex: 0 0 auto;
     min-height: 3rem;
     display: flex;
-    align-items: center;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
     padding: 6px 8px;
     border: 0;
     border-radius: 8px;
@@ -312,6 +357,14 @@
     line-height: 1.35;
     font-weight: 600;
     letter-spacing: -0.01em;
+  }
+
+  .campo-resultado {
+    min-width: 0;
+    margin: 2px 0 0;
+    color: rgb(0 0 0 / 65%);
+    font-size: 0.875rem;
+    line-height: 1.35;
   }
 
   @keyframes chegar-de-baixo {
@@ -362,6 +415,10 @@
     .item-lista:hover,
     .item-lista.selecionado {
       background-color: #333;
+    }
+
+    .campo-resultado {
+      color: rgb(255 255 255 / 65%);
     }
   }
 
