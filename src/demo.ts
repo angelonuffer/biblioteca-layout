@@ -23,13 +23,18 @@ const músicas = {
       campo: 'ano',
       tipo: 'número',
     },
+    {
+      rótulo: 'Favorita',
+      campo: 'favorita',
+      tipo: 'lógico',
+    },
   ],
   itens: [
-    { título: 'Bohemian Rhapsody', artista: 'Queen', ano: 1975 },
-    { título: 'Imagine', artista: 'John Lennon', ano: 1971 },
-    { título: 'Billie Jean', artista: 'Michael Jackson', ano: 1982 },
-    { título: 'Smells Like Teen Spirit', artista: 'Nirvana', ano: 1991 },
-    { título: 'Like a Rolling Stone', artista: 'Bob Dylan', ano: 1965 },
+    { título: 'Bohemian Rhapsody', artista: 'Queen', ano: 1975, favorita: true },
+    { título: 'Imagine', artista: 'John Lennon', ano: 1971, favorita: false },
+    { título: 'Billie Jean', artista: 'Michael Jackson', ano: 1982, favorita: true },
+    { título: 'Smells Like Teen Spirit', artista: 'Nirvana', ano: 1991, favorita: false },
+    { título: 'Like a Rolling Stone', artista: 'Bob Dylan', ano: 1965, favorita: false },
   ]
 };
 
