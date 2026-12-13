@@ -1,8 +1,17 @@
 {
   "name": "biblioteca-layout",
-  "private": true,
   "version": "0.0.0",
   "type": "module",
+  "svelte": "./src/BibliotecaLayout.svelte",
+  "exports": {
+    ".": {
+      "svelte": "./src/BibliotecaLayout.svelte",
+      "default": "./src/BibliotecaLayout.svelte"
+    }
+  },
+  "files": [
+    "src"
+  ],
   "scripts": {
     "dev": "vite --host",
     "build": "vite build",
