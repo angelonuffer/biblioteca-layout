@@ -35,6 +35,8 @@ O Vite iniciará o servidor de desenvolvimento e exibirá o endereço local no t
 | `npm run build` | Gera a versão de produção em `dist/`. |
 | `npm run preview` | Serve localmente a versão gerada pela compilação. |
 | `npm run check` | Executa a validação de Svelte e TypeScript. |
+| `npm test` | Executa os testes com Vitest. |
+| `npm run test:watch` | Executa os testes em modo watch. |
 
 ## Configuração
 
