@@ -229,7 +229,7 @@
       height: 100%;
       margin: 0;
       gap: 0;
-      padding-bottom: calc(72px + env(safe-area-inset-bottom));
+      padding-bottom: calc(122px + env(safe-area-inset-bottom));
       box-sizing: border-box;
     }
 

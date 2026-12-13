@@ -231,22 +231,6 @@
   onpointerup={finalizarArrasto}
   onpointercancel={cancelarArrasto}
 >
-  <div class="busca">
-    <MagnifyingGlassIcon
-      size={18}
-      weight="bold"
-      aria-hidden="true"
-    />
-    <input
-      type="search"
-      placeholder="Buscar"
-      aria-label="Buscar na lista"
-      value={termoBusca}
-      onpointerdown={(evento) => evento.stopPropagation()}
-      oninput={(evento) => atualizarBusca(evento.currentTarget.value)}
-    />
-  </div>
-
   {#if itensFiltrados.length > 0}
     {#each itensFiltrados as resultado, posição}
       {@const item = resultado.item}
@@ -270,6 +254,22 @@
   {:else}
     <p class="sem-resultados">Nenhum resultado encontrado</p>
   {/if}
+
+  <div class="busca">
+    <MagnifyingGlassIcon
+      size={18}
+      weight="bold"
+      aria-hidden="true"
+    />
+    <input
+      type="search"
+      placeholder="Buscar"
+      aria-label="Buscar na lista"
+      value={termoBusca}
+      onpointerdown={(evento) => evento.stopPropagation()}
+      oninput={(evento) => atualizarBusca(evento.currentTarget.value)}
+    />
+  </div>
 </section>
 
 <style lang="scss">
@@ -288,6 +288,7 @@
   .busca {
     position: relative;
     flex: 0 0 auto;
+    order: -1;
   }
 
   .busca :global(svg) {
@@ -458,6 +459,26 @@
       box-sizing: border-box;
       background: transparent;
       touch-action: pan-y;
+    }
+
+    .busca {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: calc(64px + env(safe-area-inset-bottom));
+      z-index: 21;
+      order: 0;
+      padding: 8px 12px;
+      box-sizing: border-box;
+      background: #eee;
+      border-top: 1px solid rgb(0 0 0 / 8%);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .busca {
+        background: #111;
+        border-top-color: rgb(255 255 255 / 8%);
+      }
     }
 
     .lista.direção-próxima {
