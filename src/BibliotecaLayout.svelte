@@ -3,6 +3,7 @@
   import { onMount } from 'svelte';
   import type { Component } from 'svelte';
   import ArrowLeftIcon from 'phosphor-svelte/lib/ArrowLeftIcon';
+  import MagnifyingGlassIcon from 'phosphor-svelte/lib/MagnifyingGlassIcon';
   import BarraNavegação from './BarraNavegação.svelte';
   import Lista from './Lista.svelte';
   import Item from './Item.svelte';
@@ -37,6 +38,7 @@
   );
   let direçãoSeção = $state<'próxima' | 'anterior'>('próxima');
   let índiceItemSelecionado = $state<number | null>(null);
+  let termoBusca = $state('');
 
   let itemSelecionado = $derived(
     índiceItemSelecionado === null
@@ -53,6 +55,7 @@
   }
 
   function atualizarPelaUrl() {
+    termoBusca = '';
     const rotaAtual = normalizarRota(window.location.pathname);
     const seção = seções.find((item) =>
       item.rota && normalizarRota(item.rota) === rotaAtual
@@ -88,6 +91,7 @@
   });
 
   function selecionarSeção(títuloSeção: string, novoÍndice: number) {
+    termoBusca = '';
     const índiceAnterior = Math.max(
       seções.findIndex((seção) => seção.título === seçãoSelecionada),
       0
@@ -150,11 +154,21 @@
         itens={seções[índiceSelecionado]?.itens ?? []}
         campos={seções[índiceSelecionado]?.campos ?? []}
         bind:índiceSelecionado={índiceItemSelecionado}
+        bind:termoBusca
         {direçãoSeção}
         aoNavegarSeção={navegarPorArrasto}
         {corPrimária}
       />
     {/key}
+    <div class="busca-mobile" class:detalhe-ativo={índiceItemSelecionado !== null}>
+      <MagnifyingGlassIcon size={18} weight="bold" aria-hidden="true" />
+      <input
+        type="search"
+        placeholder="Buscar"
+        aria-label="Buscar na lista"
+        bind:value={termoBusca}
+      />
+    </div>
     <Item
       item={itemSelecionado}
       campos={seções[índiceSelecionado]?.campos ?? []}
@@ -223,13 +237,17 @@
     display: none;
   }
 
+  .busca-mobile {
+    display: none;
+  }
+
   @media (max-width: 700px) {
     main {
       width: 100%;
       height: 100%;
       margin: 0;
       gap: 0;
-      padding-bottom: calc(72px + env(safe-area-inset-bottom));
+      padding-bottom: calc(122px + env(safe-area-inset-bottom));
       box-sizing: border-box;
     }
 
@@ -268,6 +286,61 @@
     .conteudo {
       gap: 0;
       min-height: 0;
+    }
+
+    .busca-mobile {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: calc(64px + env(safe-area-inset-bottom));
+      z-index: 21;
+      display: block;
+      padding: 8px 12px;
+      box-sizing: border-box;
+      background: #eee;
+      border-top: 1px solid rgb(0 0 0 / 8%);
+    }
+
+    .busca-mobile :global(svg) {
+      position: absolute;
+      z-index: 1;
+      top: 50%;
+      left: 22px;
+      transform: translateY(-50%);
+      pointer-events: none;
+    }
+
+    .busca-mobile input {
+      box-sizing: border-box;
+      width: 100%;
+      min-height: 42px;
+      border: 0;
+      border-radius: 8px;
+      padding: 8px 10px 8px 36px;
+      background-color: rgb(255 255 255 / 55%);
+      color: inherit;
+      font: inherit;
+    }
+
+    .busca-mobile input:focus,
+    .busca-mobile input:focus-visible {
+      outline: 2px solid var(--cor-primaria);
+      outline-offset: 0;
+    }
+
+    .busca-mobile.detalhe-ativo {
+      display: none;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .busca-mobile {
+        background: #111;
+        border-top-color: rgb(255 255 255 / 8%);
+      }
+
+      .busca-mobile input {
+        background-color: rgb(255 255 255 / 8%);
+      }
     }
 
   }

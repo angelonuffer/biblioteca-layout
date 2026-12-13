@@ -5,6 +5,7 @@
     itens = [],
     campos = [],
     índiceSelecionado = $bindable<number | null>(null),
+    termoBusca = $bindable(''),
     direçãoSeção = 'próxima',
     aoNavegarSeção = () => false,
     corPrimária = '#6366f1'
@@ -19,6 +20,7 @@
       tipo?: string;
     }[];
     índiceSelecionado?: number | null;
+    termoBusca?: string;
     direçãoSeção?: 'próxima' | 'anterior';
     aoNavegarSeção?: (direção: 'próxima' | 'anterior') => boolean;
     corPrimária?: string;
@@ -28,7 +30,6 @@
   let arrastando = $state(false);
   let transicionando = $state(false);
   let impedirClique = $state(false);
-  let termoBusca = $state('');
   let inícioX = 0;
   let inícioY = 0;
   let últimoX = 0;
@@ -231,22 +232,6 @@
   onpointerup={finalizarArrasto}
   onpointercancel={cancelarArrasto}
 >
-  <div class="busca">
-    <MagnifyingGlassIcon
-      size={18}
-      weight="bold"
-      aria-hidden="true"
-    />
-    <input
-      type="search"
-      placeholder="Buscar"
-      aria-label="Buscar na lista"
-      value={termoBusca}
-      onpointerdown={(evento) => evento.stopPropagation()}
-      oninput={(evento) => atualizarBusca(evento.currentTarget.value)}
-    />
-  </div>
-
   {#if itensFiltrados.length > 0}
     {#each itensFiltrados as resultado, posição}
       {@const item = resultado.item}
@@ -270,6 +255,22 @@
   {:else}
     <p class="sem-resultados">Nenhum resultado encontrado</p>
   {/if}
+
+  <div class="busca">
+    <MagnifyingGlassIcon
+      size={18}
+      weight="bold"
+      aria-hidden="true"
+    />
+    <input
+      type="search"
+      placeholder="Buscar"
+      aria-label="Buscar na lista"
+      value={termoBusca}
+      onpointerdown={(evento) => evento.stopPropagation()}
+      oninput={(evento) => atualizarBusca(evento.currentTarget.value)}
+    />
+  </div>
 </section>
 
 <style lang="scss">
@@ -288,6 +289,7 @@
   .busca {
     position: relative;
     flex: 0 0 auto;
+    order: -1;
   }
 
   .busca :global(svg) {
@@ -454,10 +456,14 @@
       flex: 1 1 auto;
       width: 100%;
       border-radius: 0;
-      padding: 8px 12px 12px;
+      padding: 8px 12px;
       box-sizing: border-box;
       background: transparent;
       touch-action: pan-y;
+    }
+
+    .busca {
+      display: none;
     }
 
     .lista.direção-próxima {
