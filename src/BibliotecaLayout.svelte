@@ -148,6 +148,7 @@
     {#key seçãoSelecionada}
       <Lista
         itens={seções[índiceSelecionado]?.itens ?? []}
+        campos={seções[índiceSelecionado]?.campos ?? []}
         bind:índiceSelecionado={índiceItemSelecionado}
         {direçãoSeção}
         aoNavegarSeção={navegarPorArrasto}

@@ -31,6 +31,23 @@ describe('Lista', () => {
     expect(screen.getByText('Nenhum resultado encontrado')).toBeInTheDocument();
   });
 
+  it('exibe o campo e o valor quando a busca encontra outro campo', async () => {
+    render(Lista, {
+      itens,
+      campos: [
+        { rótulo: 'Título', campo: 'título', tipo: 'texto' },
+        { rótulo: 'Artista', campo: 'artista', tipo: 'texto' },
+      ],
+    });
+
+    await fireEvent.input(
+      screen.getByRole('searchbox', { name: 'Buscar na lista' }),
+      { target: { value: 'queen' } }
+    );
+
+    expect(screen.getByText('Artista: Queen')).toBeInTheDocument();
+  });
+
   it('marca o item selecionado', async () => {
     render(Lista, { itens });
 
