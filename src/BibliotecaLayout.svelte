@@ -151,6 +151,7 @@
         bind:índiceSelecionado={índiceItemSelecionado}
         {direçãoSeção}
         aoNavegarSeção={navegarPorArrasto}
+        {corPrimária}
       />
     {/key}
     <Item

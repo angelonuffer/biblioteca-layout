@@ -3,7 +3,8 @@
     itens = [],
     índiceSelecionado = $bindable<number | null>(null),
     direçãoSeção = 'próxima',
-    aoNavegarSeção = () => false
+    aoNavegarSeção = () => false,
+    corPrimária = '#6366f1'
   }: {
     itens?: {
       título?: string;
@@ -12,12 +13,14 @@
     índiceSelecionado?: number | null;
     direçãoSeção?: 'próxima' | 'anterior';
     aoNavegarSeção?: (direção: 'próxima' | 'anterior') => boolean;
+    corPrimária?: string;
   } = $props();
 
   let deslocamentoArrasto = $state(0);
   let arrastando = $state(false);
   let transicionando = $state(false);
   let impedirClique = $state(false);
+  let termoBusca = $state('');
   let inícioX = 0;
   let inícioY = 0;
   let últimoX = 0;
@@ -145,6 +148,31 @@
     if (impedirClique) return;
     índiceSelecionado = indice;
   }
+
+  function normalizarTexto(valor: unknown) {
+    return String(valor ?? '')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase();
+  }
+
+  let itensFiltrados = $derived(
+    itens
+      .map((item, índice) => ({ item, índice }))
+      .filter(({ item }) => {
+        const busca = normalizarTexto(termoBusca).trim();
+        if (!busca) return true;
+
+        return Object.values(item).some((valor) =>
+          normalizarTexto(valor).includes(busca)
+        );
+      })
+  );
+
+  function atualizarBusca(valor: string) {
+    termoBusca = valor;
+    índiceSelecionado = null;
+  }
 </script>
 
 <section
@@ -155,26 +183,43 @@
   class:direção-anterior={direçãoSeção === 'anterior'}
   class:arrastando
   class:transicionando
-  style={`--deslocamento-arrasto: ${deslocamentoArrasto}px`}
+  style={`--deslocamento-arrasto: ${deslocamentoArrasto}px; --cor-primaria: ${corPrimária}`}
   onpointerdown={iniciarArrasto}
   onpointermove={moverArrasto}
   onpointerup={finalizarArrasto}
   onpointercancel={cancelarArrasto}
 >
-  {#each itens as item, índice}
-    <button
-      type="button"
-      class="item-lista"
-      class:selecionado={índiceSelecionado === índice}
-      onclick={() => selecionarItem(índice)}
-      aria-current={índiceSelecionado === índice ? 'true' : undefined}
-      style={`--ordem-item: ${índice}`}
-    >
-      {#if item.título}
-        <h2>{item.título}</h2>
-      {/if}
-    </button>
-  {/each}
+  <div class="busca">
+    <input
+      type="search"
+      placeholder="Buscar"
+      aria-label="Buscar na lista"
+      value={termoBusca}
+      onpointerdown={(evento) => evento.stopPropagation()}
+      oninput={(evento) => atualizarBusca(evento.currentTarget.value)}
+    />
+  </div>
+
+  {#if itensFiltrados.length > 0}
+    {#each itensFiltrados as resultado, posição}
+      {@const item = resultado.item}
+      {@const índice = resultado.índice}
+      <button
+        type="button"
+        class="item-lista"
+        class:selecionado={índiceSelecionado === índice}
+        onclick={() => selecionarItem(índice)}
+        aria-current={índiceSelecionado === índice ? 'true' : undefined}
+        style={`--ordem-item: ${posição}`}
+      >
+        {#if item.título}
+          <h2>{item.título}</h2>
+        {/if}
+      </button>
+    {/each}
+  {:else}
+    <p class="sem-resultados">Nenhum resultado encontrado</p>
+  {/if}
 </section>
 
 <style lang="scss">
@@ -188,6 +233,34 @@
     padding: 12px;
     overflow-y: auto;
     background-color: #ddd;
+  }
+
+  .busca {
+    flex: 0 0 auto;
+  }
+
+  .busca input {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 42px;
+    border: 0;
+    border-radius: 8px;
+    padding: 8px 10px;
+    background-color: rgb(255 255 255 / 55%);
+    color: inherit;
+    font: inherit;
+  }
+
+  .busca input:focus,
+  .busca input:focus-visible {
+    outline: 2px solid var(--cor-primaria);
+    outline-offset: 0;
+  }
+
+  .sem-resultados {
+    margin: 8px;
+    color: rgb(0 0 0 / 60%);
+    font-size: 0.875rem;
   }
 
   .item-lista {
@@ -259,6 +332,14 @@
   @media (prefers-color-scheme: dark) {
     .lista {
       background-color: #222;
+    }
+
+    .busca input {
+      background-color: rgb(255 255 255 / 8%);
+    }
+
+    .sem-resultados {
+      color: rgb(255 255 255 / 60%);
     }
 
     .item-lista:hover,
