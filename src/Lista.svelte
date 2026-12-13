@@ -5,6 +5,7 @@
     itens = [],
     campos = [],
     índiceSelecionado = $bindable<number | null>(null),
+    termoBusca = $bindable(''),
     direçãoSeção = 'próxima',
     aoNavegarSeção = () => false,
     corPrimária = '#6366f1'
@@ -19,6 +20,7 @@
       tipo?: string;
     }[];
     índiceSelecionado?: number | null;
+    termoBusca?: string;
     direçãoSeção?: 'próxima' | 'anterior';
     aoNavegarSeção?: (direção: 'próxima' | 'anterior') => boolean;
     corPrimária?: string;
@@ -28,7 +30,6 @@
   let arrastando = $state(false);
   let transicionando = $state(false);
   let impedirClique = $state(false);
-  let termoBusca = $state('');
   let inícioX = 0;
   let inícioY = 0;
   let últimoX = 0;
@@ -455,30 +456,14 @@
       flex: 1 1 auto;
       width: 100%;
       border-radius: 0;
-      padding: 8px 12px 12px;
+      padding: 8px 12px;
       box-sizing: border-box;
       background: transparent;
       touch-action: pan-y;
     }
 
     .busca {
-      position: fixed;
-      left: 0;
-      right: 0;
-      bottom: calc(64px + env(safe-area-inset-bottom));
-      z-index: 21;
-      order: 0;
-      padding: 8px 12px;
-      box-sizing: border-box;
-      background: #eee;
-      border-top: 1px solid rgb(0 0 0 / 8%);
-    }
-
-    @media (prefers-color-scheme: dark) {
-      .busca {
-        background: #111;
-        border-top-color: rgb(255 255 255 / 8%);
-      }
+      display: none;
     }
 
     .lista.direção-próxima {
