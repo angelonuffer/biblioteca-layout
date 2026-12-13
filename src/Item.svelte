@@ -18,9 +18,29 @@
     corPrimária?: string;
   } = $props();
 
-  function atualizarCampo(campo: string, valor: string) {
+  function tipoInput(tipo?: string) {
+    if (tipo === 'número' || tipo === 'numero' || tipo === 'number') {
+      return 'number';
+    }
+
+    if (tipo === 'texto' || !tipo) {
+      return 'text';
+    }
+
+    return tipo;
+  }
+
+  function tipoÉNumérico(tipo?: string) {
+    return tipo === 'número' || tipo === 'numero' || tipo === 'number';
+  }
+
+  function atualizarCampo(campo: string, valor: string, tipo?: string) {
     if (item) {
-      item[campo] = valor;
+      item[campo] = tipoÉNumérico(tipo)
+        ? valor === ''
+          ? null
+          : Number(valor)
+        : valor;
     }
   }
 </script>
@@ -36,9 +56,13 @@
         <label>
           <span>{campo.rótulo}</span>
           <input
-            type={campo.tipo === 'texto' ? 'text' : campo.tipo ?? 'text'}
+            type={tipoInput(campo.tipo)}
             value={item[campo.campo] ?? ''}
-            oninput={(event) => atualizarCampo(campo.campo, event.currentTarget.value)}
+            oninput={(event) => atualizarCampo(
+              campo.campo,
+              event.currentTarget.value,
+              campo.tipo
+            )}
           />
         </label>
       {/each}
