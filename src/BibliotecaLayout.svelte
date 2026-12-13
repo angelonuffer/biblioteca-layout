@@ -12,7 +12,8 @@
     título = '',
     seções = [],
     seçãoSelecionada = '',
-    corPrimária = '#6366f1'
+    corPrimária = '#6366f1',
+    login = null
   }: {
     título?: string;
     seções?: {
@@ -31,6 +32,10 @@
     }[];
     seçãoSelecionada?: string;
     corPrimária?: string;
+    login?: {
+      nome: string;
+      foto?: string;
+    } | null;
   } = $props();
 
   let índiceSelecionado = $derived(
@@ -140,6 +145,14 @@
     {#if título}
       <h1>{título}</h1>
     {/if}
+    {#if login}
+      <button type="button" class="login-mobile" aria-label={`Login: ${login.nome}`}>
+        {#if login.foto}
+          <img src={login.foto} alt="" />
+        {/if}
+        <span>{login.nome}</span>
+      </button>
+    {/if}
   </header>
 
   <div class="conteudo">
@@ -147,6 +160,7 @@
       {seções}
       bind:seçãoSelecionada
       {corPrimária}
+      {login}
       aoSelecionar={selecionarSeção}
     />
     {#key seçãoSelecionada}
@@ -215,6 +229,17 @@
 
   .barra-titulo {
     flex: 0 0 auto;
+    position: relative;
+  }
+
+  .login-mobile {
+    display: none;
+  }
+
+  @media (min-width: 701px) {
+    .barra-titulo .login-mobile {
+      display: none !important;
+    }
   }
 
   h1 {
@@ -260,6 +285,39 @@
 
     h1 {
       font-size: 1.25rem;
+      flex: 1 1 auto;
+      min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .barra-titulo .login-mobile {
+      position: static;
+      min-width: 40px;
+      min-height: 40px;
+      margin: 0;
+      margin-left: auto;
+      padding: 4px;
+      border: 0;
+      border-radius: 999px;
+      background: transparent;
+      color: inherit;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .barra-titulo .login-mobile img {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+
+    .barra-titulo .login-mobile span {
+      display: none;
     }
 
     .barra-titulo .botao-voltar {

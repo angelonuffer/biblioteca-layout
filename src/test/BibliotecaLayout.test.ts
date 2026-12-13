@@ -39,4 +39,22 @@ describe('BibliotecaLayout', () => {
     expect(screen.getByText('Matrix')).toBeInTheDocument();
     expect(window.location.pathname).toBe('/filmes');
   });
+
+  it('exibe o login na barra e no cabeçalho móvel', () => {
+    render(BibliotecaLayout, {
+      título: 'Minha biblioteca',
+      login: { nome: 'Usuário', foto: '/favicon.svg' },
+      seções: [
+        {
+          título: 'Músicas',
+          rota: 'musicas',
+          ícone: Ícone,
+          itens: [],
+        },
+      ],
+    });
+
+    expect(screen.getAllByRole('button', { name: 'Login: Usuário' })).toHaveLength(2);
+    expect(screen.getAllByRole('img', { hidden: true })).toHaveLength(2);
+  });
 });

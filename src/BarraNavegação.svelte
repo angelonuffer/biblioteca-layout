@@ -5,6 +5,7 @@
     seções = [],
     seçãoSelecionada = $bindable(''),
     corPrimária = '#6366f1',
+    login = null,
     aoSelecionar = () => {}
   }: {
     seções?: {
@@ -13,6 +14,10 @@
     }[];
     seçãoSelecionada?: string;
     corPrimária?: string;
+    login?: {
+      nome: string;
+      foto?: string;
+    } | null;
     aoSelecionar?: (título: string, índice: number) => void;
   } = $props();
 
@@ -85,6 +90,14 @@
       <span class="rótulo-secao">{seção.título}</span>
     </button>
   {/each}
+  {#if login}
+    <button type="button" class="login-desktop" aria-label={`Login: ${login.nome}`} data-nome={login.nome}>
+      {#if login.foto}
+        <img src={login.foto} alt="" />
+      {/if}
+      <span>{login.nome}</span>
+    </button>
+  {/if}
 </nav>
 
 <style lang="scss">
@@ -96,6 +109,71 @@
     flex-direction: column;
     align-items: flex-start;
     gap: 8px;
+  }
+
+  .login-desktop {
+    position: relative;
+    width: 2.75rem;
+    min-height: 2.75rem;
+    margin-top: auto;
+    padding: 4px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: inherit;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+
+  .login-desktop img {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    object-fit: cover;
+  }
+
+  .login-desktop span {
+    display: none;
+  }
+
+  .login-desktop::after {
+    content: attr(data-nome);
+    position: absolute;
+    left: calc(100% + 8px);
+    top: 50%;
+    z-index: 40;
+    transform: translate(-4px, -50%);
+    width: max-content;
+    max-width: 12rem;
+    padding: 0.375rem 0.5rem;
+    border-radius: 6px;
+    background-color: #bbb;
+    color: inherit;
+    font-size: 0.75rem;
+    line-height: 1rem;
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      opacity 140ms ease,
+      transform 140ms ease;
+  }
+
+  .login-desktop:hover::after,
+  .login-desktop:focus-visible::after {
+    opacity: 1;
+    transform: translate(0, -50%);
+  }
+
+  .login-desktop:focus-visible {
+    outline: 2px solid var(--cor-primaria);
+    outline-offset: 2px;
+  }
+
+  .login-desktop:hover,
+  .login-desktop:focus-visible {
+    background-color: #ddd;
   }
 
   .rótulo-secao {
@@ -202,6 +280,15 @@
     .botao-secao::after {
       background-color: #444;
     }
+
+    .login-desktop::after {
+      background-color: #444;
+    }
+
+    .login-desktop:hover,
+    .login-desktop:focus-visible {
+      background-color: #222;
+    }
   }
 
   @media (max-width: 700px) {
@@ -221,6 +308,10 @@
       box-sizing: border-box;
       background: #eee;
       border-top: 1px solid rgb(0 0 0 / 8%);
+    }
+
+    .login-desktop {
+      display: none;
     }
 
     .indicador-secao {

@@ -143,4 +143,8 @@ export default {
   ],
   seçãoSelecionada: 'Músicas',
   corPrimária: '#6366f1',
+  login: {
+    nome: "Usuário",
+    foto: "/favicon.svg",
+  },
 };
