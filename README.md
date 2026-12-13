@@ -1,47 +1,115 @@
-# Svelte + TS + Vite
+# Biblioteca Layout
 
-This template should help get you started developing with Svelte and TypeScript in Vite.
+Interface responsiva para navegar, listar e editar coleções de itens. O projeto utiliza Svelte 5, TypeScript, Vite e Sass, com suporte a tema claro/escuro, rotas por seção e gestos de arrasto em telas móveis.
 
-## Recommended IDE Setup
+## Recursos
 
-[VS Code](https://code.visualstudio.com/) + [Svelte](https://marketplace.visualstudio.com/items?itemName=svelte.svelte-vscode).
+- Navegação por seções com ícones e indicador de seleção.
+- Lista de itens e painel de edição no mesmo layout.
+- Campos de texto, número, data e lógico.
+- Troca de seções por URL no formato `/<rota>`.
+- Navegação lateral por arrasto em dispositivos móveis.
+- Layout adaptado para telas menores, com barra inferior e navegação entre lista e detalhe.
+- Tema claro e escuro seguindo a preferência do sistema.
+- Animações reduzidas quando `prefers-reduced-motion` está ativo.
 
-## Need an official Svelte framework?
+## Pré-requisitos
 
-Check out [SvelteKit](https://github.com/sveltejs/kit#readme), which is also powered by Vite. Deploy anywhere with its serverless-first approach and adapt to various platforms, with out of the box support for TypeScript, SCSS, and Less, and easily-added support for mdsvex, GraphQL, PostCSS, Tailwind CSS, and more.
+- Node.js 20 ou superior.
+- npm.
 
-## Technical considerations
+## Executando localmente
 
-**Why use this over SvelteKit?**
+```bash
+npm install
+npm run dev
+```
 
-- It brings its own routing solution which might not be preferable for some users.
-- It is first and foremost a framework that just happens to use Vite under the hood, not a Vite app.
+O Vite iniciará o servidor de desenvolvimento e exibirá o endereço local no terminal.
 
-This template contains as little as possible to get started with Vite + TypeScript + Svelte, while taking into account the developer experience with regards to HMR and intellisense. It demonstrates capabilities on par with the other `create-vite` templates and is a good starting point for beginners dipping their toes into a Vite + Svelte project.
+## Scripts
 
-Should you later need the extended capabilities and extensibility provided by SvelteKit, the template has been structured similarly to SvelteKit so that it is easy to migrate.
+| Comando | Descrição |
+| --- | --- |
+| `npm run dev` | Inicia o servidor de desenvolvimento. |
+| `npm run build` | Gera a versão de produção em `dist/`. |
+| `npm run preview` | Serve localmente a versão gerada pela compilação. |
+| `npm run check` | Executa a validação de Svelte e TypeScript. |
 
-**Why `global.d.ts` instead of `compilerOptions.types` inside `jsconfig.json` or `tsconfig.json`?**
+## Configuração
 
-Setting `compilerOptions.types` shuts out all other types not explicitly listed in the configuration. Using triple-slash references keeps the default TypeScript setting of accepting type information from the entire workspace, while also adding `svelte` and `vite/client` type information.
-
-**Why include `.vscode/extensions.json`?**
-
-Other templates indirectly recommend extensions via the README, but this file allows VS Code to prompt the user to install the recommended extension upon opening the project.
-
-**Why enable `allowJs` in the TS template?**
-
-While `allowJs: false` would indeed prevent the use of `.js` files in the project, it does not prevent the use of JavaScript syntax in `.svelte` files. In addition, it would force `checkJs: false`, bringing the worst of both worlds: not being able to guarantee the entire codebase is TypeScript, and also having worse typechecking for the existing JavaScript. In addition, there are valid use cases in which a mixed codebase may be relevant.
-
-**Why is HMR not preserving my local component state?**
-
-HMR state preservation comes with a number of gotchas! It has been disabled by default in both `svelte-hmr` and `@sveltejs/vite-plugin-svelte` due to its often surprising behavior. You can read the details [here](https://github.com/rixo/svelte-hmr#svelte-hmr).
-
-If you have state that's important to retain within a component, consider creating an external store which would not be replaced by HMR.
+`src/BibliotecaLayout.svelte` recebe a configuração usada pela aplicação. A demonstração fica em `src/demo.ts`.
 
 ```ts
-// store.ts
-// An extremely simple external store
-import { writable } from 'svelte/store'
-export default writable(0)
+import MúsicaIcon from 'phosphor-svelte/lib/MusicNoteIcon';
+
+export default {
+  título: 'Minha biblioteca',
+  seçãoSelecionada: 'Músicas',
+  corPrimária: '#6366f1',
+  seções: [
+    {
+      título: 'Músicas',
+      rota: 'musicas',
+      ícone: MúsicaIcon,
+      campos: [
+        { rótulo: 'Título', campo: 'título', tipo: 'texto' },
+        { rótulo: 'Ano', campo: 'ano', tipo: 'número' },
+        { rótulo: 'Favorita', campo: 'favorita', tipo: 'lógico' },
+      ],
+      itens: [
+        { título: 'Bohemian Rhapsody', ano: 1975, favorita: true },
+      ],
+    },
+  ],
+};
 ```
+
+No ponto de entrada, a configuração é montada junto ao componente:
+
+```html
+<script type="module">
+  import { mount } from 'svelte';
+  import BibliotecaLayout from './src/BibliotecaLayout.svelte';
+  import configuração from './src/demo.ts';
+
+  mount(BibliotecaLayout, {
+    target: document.getElementById('app'),
+    props: configuração,
+  });
+</script>
+```
+
+### Opções
+
+| Opção | Tipo | Padrão | Descrição |
+| --- | --- | --- | --- |
+| `título` | `string` | `''` | Título exibido no cabeçalho. |
+| `seções` | `Seção[]` | `[]` | Coleções exibidas na navegação e na lista. |
+| `seçãoSelecionada` | `string` | `''` | Título da seção inicialmente selecionada. |
+| `corPrimária` | `string` | `'#6366f1'` | Cor usada para seleção, indicador e controles ativos. |
+
+### Estrutura de uma seção
+
+| Campo | Tipo | Obrigatório | Descrição |
+| --- | --- | --- | --- |
+| `título` | `string` | Sim | Nome exibido na seção e usado como identificador interno. |
+| `rota` | `string` | Não | Caminho usado na URL, por exemplo `filmes`. |
+| `ícone` | `Component` | Sim | Componente de ícone Svelte, como os exportados por `phosphor-svelte`. |
+| `campos` | `Campo[]` | Não | Definição dos campos exibidos no painel de detalhes. |
+| `itens` | `Item[]` | Não | Objetos exibidos na lista da seção. |
+
+Cada campo aceita `rótulo`, `campo` e `tipo`. Os tipos reconhecidos são `texto`, `número`, `data` e `lógico` (também aceitos como `text`, `number`, `date` e `boolean`).
+
+## Demonstração
+
+A configuração de demonstração inclui músicas, filmes, séries e jogos. Ela pode ser usada como base para adaptar títulos, ícones, rotas, campos e dados da sua biblioteca.
+
+## Tecnologias
+
+- [Svelte 5](https://svelte.dev/)
+- [TypeScript](https://www.typescriptlang.org/)
+- [Vite](https://vite.dev/)
+- [Sass](https://sass-lang.com/)
+- [Phosphor Svelte](https://phosphoricons.com/)
+- [Inter Variable](https://fontsource.org/fonts/inter)
