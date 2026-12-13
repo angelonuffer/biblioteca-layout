@@ -24,17 +24,22 @@ const músicas = {
       tipo: 'número',
     },
     {
+      rótulo: 'Lançamento',
+      campo: 'lançamento',
+      tipo: 'data',
+    },
+    {
       rótulo: 'Favorita',
       campo: 'favorita',
       tipo: 'lógico',
     },
   ],
   itens: [
-    { título: 'Bohemian Rhapsody', artista: 'Queen', ano: 1975, favorita: true },
-    { título: 'Imagine', artista: 'John Lennon', ano: 1971, favorita: false },
-    { título: 'Billie Jean', artista: 'Michael Jackson', ano: 1982, favorita: true },
-    { título: 'Smells Like Teen Spirit', artista: 'Nirvana', ano: 1991, favorita: false },
-    { título: 'Like a Rolling Stone', artista: 'Bob Dylan', ano: 1965, favorita: false },
+    { título: 'Bohemian Rhapsody', artista: 'Queen', ano: 1975, lançamento: '1975-10-31', favorita: true },
+    { título: 'Imagine', artista: 'John Lennon', ano: 1971, lançamento: '1971-10-11', favorita: false },
+    { título: 'Billie Jean', artista: 'Michael Jackson', ano: 1982, lançamento: '1982-11-30', favorita: true },
+    { título: 'Smells Like Teen Spirit', artista: 'Nirvana', ano: 1991, lançamento: '1991-09-10', favorita: false },
+    { título: 'Like a Rolling Stone', artista: 'Bob Dylan', ano: 1965, lançamento: '1965-07-20', favorita: false },
   ]
 };
 

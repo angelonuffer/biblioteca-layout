@@ -23,6 +23,10 @@
       return 'number';
     }
 
+    if (tipoÉData(tipo)) {
+      return 'date';
+    }
+
     if (tipo === 'texto' || !tipo) {
       return 'text';
     }
@@ -32,6 +36,16 @@
 
   function tipoÉNumérico(tipo?: string) {
     return tipo === 'número' || tipo === 'numero' || tipo === 'number';
+  }
+
+  function tipoÉData(tipo?: string) {
+    const tipoNormalizado = tipo
+      ? tipo.toLowerCase()
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+      : '';
+
+    return tipoNormalizado === 'data' || tipoNormalizado === 'date';
   }
 
   function tipoÉLógico(tipo?: string) {
@@ -53,6 +67,10 @@
         ? valor === '' || typeof valor === 'boolean'
           ? null
           : Number(valor)
+        : tipoÉData(tipo)
+          ? valor === '' || typeof valor === 'boolean'
+            ? null
+            : valor
         : tipoÉLógico(tipo)
           ? Boolean(valor)
         : valor;
