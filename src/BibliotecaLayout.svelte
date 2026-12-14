@@ -33,11 +33,29 @@
     seçãoSelecionada?: string;
     corPrimária?: string;
     login?: {
-      nome: string;
+      nome?: string;
       foto?: string;
       rota?: string;
+      usuário?: {
+        nome: string;
+        foto?: string;
+      } | null;
+      apresentação?: Component;
+      opções?: {
+        rótulo: string;
+        ação: (aplicativo: unknown) => unknown;
+      }[];
     } | null;
   } = $props();
+
+  type Usuário = {
+    nome: string;
+    foto?: string;
+  };
+
+  let configuraçãoLogin = $derived(login);
+  let usuário = $state<Usuário | null>(null);
+  let opções = $derived(configuraçãoLogin?.opções ?? []);
 
   let índiceSelecionado = $derived(
     Math.max(seções.findIndex((seção) => seção.título === seçãoSelecionada), 0)
@@ -64,7 +82,7 @@
   function atualizarPelaUrl() {
     termoBusca = '';
     const rotaAtual = normalizarRota(window.location.pathname);
-    if (login?.rota && normalizarRota(login.rota) === rotaAtual) {
+    if (usuário && configuraçãoLogin?.rota && normalizarRota(configuraçãoLogin.rota) === rotaAtual) {
       perfilAtivo = true;
       seçãoSelecionada = '';
       índiceItemSelecionado = null;
@@ -99,6 +117,14 @@
   }
 
   onMount(() => {
+    if (configuraçãoLogin?.usuário) {
+      usuário = configuraçãoLogin.usuário;
+    } else if (configuraçãoLogin?.nome) {
+      usuário = {
+        nome: configuraçãoLogin.nome,
+        foto: configuraçãoLogin.foto,
+      };
+    }
     atualizarPelaUrl();
     window.addEventListener('popstate', atualizarPelaUrl);
 
@@ -130,8 +156,8 @@
     seçãoSelecionada = '';
     índiceItemSelecionado = null;
     termoBusca = '';
-    if (login?.rota) {
-      const rota = `/${login.rota.replace(/^\/+|\/+$/g, '')}`;
+    if (configuraçãoLogin?.rota) {
+      const rota = `/${configuraçãoLogin.rota.replace(/^\/+|\/+$/g, '')}`;
       if (normalizarRota(window.location.pathname) !== normalizarRota(rota)) {
         window.history.pushState({ perfil: true }, '', rota);
       }
@@ -139,11 +165,40 @@
   }
 
   function deslogar() {
-    login = null;
+    usuário = null;
     perfilAtivo = false;
     const seção = seções.find((item) => item.título === seçãoSelecionada) ?? seções[0];
     if (seção?.rota) {
       window.history.pushState({ seção: seção.rota }, '', `/${seção.rota.replace(/^\/+|\/+$/g, '')}`);
+    }
+  }
+
+  function executarOpção(opção: {
+    rótulo: string;
+    ação: (aplicativo: unknown) => unknown;
+  }) {
+    const resultado = opção.ação({
+      título,
+      seções,
+      seçãoSelecionada,
+      corPrimária,
+      login: configuraçãoLogin,
+    });
+
+    if (resultado && typeof resultado === 'object' && 'login' in resultado) {
+      const novoLogin = (resultado as { login?: unknown }).login;
+      if (novoLogin && typeof novoLogin === 'object') {
+        const configurado = novoLogin as {
+          usuário?: Usuário | null;
+          nome?: string;
+          foto?: string;
+        };
+        if (configurado.usuário) {
+          usuário = configurado.usuário;
+        } else if (configurado.nome) {
+          usuário = { nome: configurado.nome, foto: configurado.foto };
+        }
+      }
     }
   }
 
@@ -169,48 +224,47 @@
 </script>
 
 <main style={`--cor-primaria: ${corPrimária}`}>
-  <header class="barra-titulo" class:detalhe-ativo={índiceItemSelecionado !== null}>
-    {#if índiceItemSelecionado !== null}
-      <button type="button" class="botao-voltar" onclick={voltarParaLista} aria-label="Voltar">
-        <ArrowLeftIcon size={22} weight="bold" />
-      </button>
-    {/if}
-    {#if título}
-      <h1>{título}</h1>
-    {/if}
-    {#if login}
-      <button type="button" class="login-mobile" aria-label={`Login: ${login.nome}`} onclick={selecionarPerfil}>
-        {#if login.foto}
-          <img src={login.foto} alt="" />
+  {#if usuário}
+    <header class="barra-titulo" class:detalhe-ativo={índiceItemSelecionado !== null}>
+      {#if índiceItemSelecionado !== null}
+        <button type="button" class="botao-voltar" onclick={voltarParaLista} aria-label="Voltar">
+          <ArrowLeftIcon size={22} weight="bold" />
+        </button>
+      {/if}
+      {#if título}
+        <h1>{título}</h1>
+      {/if}
+      <button type="button" class="login-mobile" aria-label={`Login: ${usuário.nome}`} onclick={selecionarPerfil}>
+        {#if usuário.foto}
+          <img src={usuário.foto} alt="" />
         {/if}
-        <span>{login.nome}</span>
+        <span>{usuário.nome}</span>
       </button>
-    {/if}
-  </header>
+    </header>
 
-  <div class="conteudo">
-    <BarraNavegação
-      {seções}
-      bind:seçãoSelecionada
-      {corPrimária}
-      {login}
-      {perfilAtivo}
-      aoSelecionar={selecionarSeção}
-      aoSelecionarPerfil={selecionarPerfil}
-    />
-    {#key seçãoSelecionada}
-      <Lista
-        itens={seções[índiceSelecionado]?.itens ?? []}
-        campos={seções[índiceSelecionado]?.campos ?? []}
-        bind:índiceSelecionado={índiceItemSelecionado}
-        bind:termoBusca
-        {direçãoSeção}
-        aoNavegarSeção={navegarPorArrasto}
+    <div class="conteudo">
+      <BarraNavegação
+        {seções}
+        bind:seçãoSelecionada
         {corPrimária}
-        perfil={perfilAtivo ? login : null}
-        aoDeslogar={deslogar}
+        login={usuário}
+        {perfilAtivo}
+        aoSelecionar={selecionarSeção}
+        aoSelecionarPerfil={selecionarPerfil}
       />
-    {/key}
+      {#key seçãoSelecionada}
+        <Lista
+          itens={seções[índiceSelecionado]?.itens ?? []}
+          campos={seções[índiceSelecionado]?.campos ?? []}
+          bind:índiceSelecionado={índiceItemSelecionado}
+          bind:termoBusca
+          {direçãoSeção}
+          aoNavegarSeção={navegarPorArrasto}
+          {corPrimária}
+          perfil={perfilAtivo ? usuário : null}
+          aoDeslogar={deslogar}
+        />
+      {/key}
     <div class="busca-mobile" class:detalhe-ativo={índiceItemSelecionado !== null}>
       <MagnifyingGlassIcon size={18} weight="bold" aria-hidden="true" />
       <input
@@ -226,7 +280,26 @@
       ativo={índiceItemSelecionado !== null}
       {corPrimária}
     />
-  </div>
+    </div>
+  {:else}
+    <div class="apresentacao-layout">
+      {#if configuraçãoLogin?.apresentação}
+        {@const Apresentação = configuraçãoLogin.apresentação}
+        <Apresentação />
+      {:else}
+        <div class="apresentação-padrão" aria-label="Apresentação"></div>
+      {/if}
+      {#if opções.length > 0}
+        <aside class="menu-login" aria-label="Opções">
+          {#each opções as opção}
+            <button type="button" onclick={() => executarOpção(opção)}>
+              {opção.rótulo}
+            </button>
+          {/each}
+        </aside>
+      {/if}
+    </div>
+  {/if}
 </main>
 
 <style lang="scss">
@@ -252,6 +325,14 @@
       background-color: #111;
     }
 
+    .menu-login {
+      border-left-color: rgb(255 255 255 / 10%);
+      background: #222;
+    }
+
+    .menu-login button {
+      background: rgb(255 255 255 / 8%);
+    }
   }
 
   main {
@@ -295,6 +376,33 @@
     gap: 8px;
   }
 
+  .apresentacao-layout {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: 1fr 16rem;
+  }
+
+  .menu-login {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px;
+    border-left: 1px solid rgb(0 0 0 / 10%);
+    background: #ddd;
+  }
+
+  .menu-login button {
+    min-height: 42px;
+    border: 0;
+    border-radius: 8px;
+    padding: 8px 12px;
+    background: rgb(255 255 255 / 55%);
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+  }
+
   .botao-voltar {
     display: none;
   }
@@ -311,6 +419,16 @@
       gap: 0;
       padding-bottom: calc(122px + env(safe-area-inset-bottom));
       box-sizing: border-box;
+    }
+
+    .apresentacao-layout {
+      grid-template-columns: 1fr;
+      grid-template-rows: 1fr auto;
+    }
+
+    .menu-login {
+      border-left: 0;
+      border-top: 1px solid rgb(0 0 0 / 10%);
     }
 
     .barra-titulo {

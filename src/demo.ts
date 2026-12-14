@@ -2,6 +2,7 @@ import MusicNoteIcon from 'phosphor-svelte/lib/MusicNoteIcon';
 import FilmSlateIcon from 'phosphor-svelte/lib/FilmSlateIcon';
 import TelevisionIcon from 'phosphor-svelte/lib/TelevisionIcon';
 import GameControllerIcon from 'phosphor-svelte/lib/GameControllerIcon';
+import Apresentação from './Apresentação.svelte';
 
 const músicas = {
   título: 'Músicas',
@@ -133,6 +134,11 @@ const jogos = {
   ]
 };
 
+const usuário = {
+  nome: "Usuário",
+  foto: "/favicon.svg",
+}
+
 export default {
   título: 'Demonstração | Biblioteca Layout',
   seções: [
@@ -144,8 +150,20 @@ export default {
   seçãoSelecionada: 'Músicas',
   corPrimária: '#6366f1',
   login: {
-    nome: "Usuário",
-    foto: "/favicon.svg",
+    usuário,
     rota: "perfil",
+    apresentação: Apresentação,
+    opções: [
+      {
+        rótulo: "Logar como Usuário",
+        ação: (aplicativo: any) => ({
+          ...aplicativo,
+          login: {
+            ...aplicativo.login,
+            usuário,
+          },
+        }),
+      },
+    ],
   },
 };

@@ -14,6 +14,7 @@ describe('BibliotecaLayout', () => {
     render(BibliotecaLayout, {
       título: 'Minha biblioteca',
       seçãoSelecionada: 'Músicas',
+      login: { nome: 'Usuário', foto: '/favicon.svg' },
       seções: [
         {
           título: 'Músicas',
