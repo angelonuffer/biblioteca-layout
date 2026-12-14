@@ -8,7 +8,9 @@
     termoBusca = $bindable(''),
     direçãoSeção = 'próxima',
     aoNavegarSeção = () => false,
-    corPrimária = '#6366f1'
+    corPrimária = '#6366f1',
+    perfil = null,
+    aoDeslogar = () => {}
   }: {
     itens?: {
       título?: string;
@@ -24,6 +26,11 @@
     direçãoSeção?: 'próxima' | 'anterior';
     aoNavegarSeção?: (direção: 'próxima' | 'anterior') => boolean;
     corPrimária?: string;
+    perfil?: {
+      nome: string;
+      foto?: string;
+    } | null;
+    aoDeslogar?: () => void;
   } = $props();
 
   let deslocamentoArrasto = $state(0);
@@ -224,6 +231,7 @@
   class:detalhe-ativo={índiceSelecionado !== null}
   class:direção-próxima={direçãoSeção === 'próxima'}
   class:direção-anterior={direçãoSeção === 'anterior'}
+  class:perfil-ativo={perfil !== null}
   class:arrastando
   class:transicionando
   style={`--deslocamento-arrasto: ${deslocamentoArrasto}px; --cor-primaria: ${corPrimária}`}
@@ -232,7 +240,15 @@
   onpointerup={finalizarArrasto}
   onpointercancel={cancelarArrasto}
 >
-  {#if itensFiltrados.length > 0}
+  {#if perfil}
+    <div class="perfil">
+      {#if perfil.foto}
+        <img src={perfil.foto} alt={`Foto de ${perfil.nome}`} />
+      {/if}
+      <h2>{perfil.nome}</h2>
+      <button type="button" class="deslogar" onclick={aoDeslogar}>Deslogar</button>
+    </div>
+  {:else if itensFiltrados.length > 0}
     {#each itensFiltrados as resultado, posição}
       {@const item = resultado.item}
       {@const índice = resultado.índice}
@@ -317,6 +333,47 @@
   .busca input:focus-visible {
     outline: 2px solid var(--cor-primaria);
     outline-offset: 0;
+  }
+
+  .perfil-ativo .busca {
+    display: none;
+  }
+
+  .perfil {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+  }
+
+  .perfil img {
+    width: 96px;
+    height: 96px;
+    border-radius: 50%;
+    object-fit: cover;
+  }
+
+  .perfil h2 {
+    margin: 0;
+  }
+
+  .deslogar {
+    min-height: 42px;
+    padding: 8px 16px;
+    border: 0;
+    border-radius: 8px;
+    background: #c52b2b;
+    color: white;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .deslogar:hover,
+  .deslogar:focus-visible {
+    background: #a91f1f;
   }
 
   .sem-resultados {

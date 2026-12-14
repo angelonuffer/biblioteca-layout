@@ -40,6 +40,33 @@ describe('BibliotecaLayout', () => {
     expect(window.location.pathname).toBe('/filmes');
   });
 
+  it('navega para o perfil pela rota configurada e permite deslogar', async () => {
+    render(BibliotecaLayout, {
+      título: 'Minha biblioteca',
+      login: { nome: 'Usuário', foto: '/favicon.svg', rota: 'perfil' },
+      seções: [
+        {
+          título: 'Músicas',
+          rota: 'musicas',
+          ícone: Ícone,
+          itens: [{ título: 'Imagine' }],
+        },
+      ],
+    });
+
+    await fireEvent.click(screen.getAllByRole('button', { name: 'Login: Usuário' })[0]);
+
+    expect(window.location.pathname).toBe('/perfil');
+    expect(screen.getByRole('button', { name: 'Músicas' })).not.toHaveAttribute('aria-current');
+    expect(screen.getByRole('img', { name: 'Foto de Usuário' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Usuário' })).toBeInTheDocument();
+
+    await fireEvent.click(screen.getByRole('button', { name: 'Deslogar' }));
+
+    expect(window.location.pathname).toBe('/musicas');
+    expect(screen.queryByRole('button', { name: 'Login: Usuário' })).not.toBeInTheDocument();
+  });
+
   it('exibe o login na barra e no cabeçalho móvel', () => {
     render(BibliotecaLayout, {
       título: 'Minha biblioteca',

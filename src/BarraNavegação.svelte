@@ -6,7 +6,9 @@
     seçãoSelecionada = $bindable(''),
     corPrimária = '#6366f1',
     login = null,
-    aoSelecionar = () => {}
+    perfilAtivo = false,
+    aoSelecionar = () => {},
+    aoSelecionarPerfil = () => {}
   }: {
     seções?: {
       título: string;
@@ -17,12 +19,16 @@
     login?: {
       nome: string;
       foto?: string;
+      rota?: string;
     } | null;
+    perfilAtivo?: boolean;
     aoSelecionar?: (título: string, índice: number) => void;
+    aoSelecionarPerfil?: () => void;
   } = $props();
 
   let navegação: HTMLElement | null = $state(null);
   let posiçãoIndicadorMobile = $state(0);
+  let indicadorSemTransição = $state(false);
 
   function atualizarPosiçãoIndicador() {
     if (!navegação) return;
@@ -40,6 +46,7 @@
 
   $effect(() => {
     seçãoSelecionada;
+    perfilAtivo;
 
     requestAnimationFrame(atualizarPosiçãoIndicador);
 
@@ -55,6 +62,19 @@
 
   function selecionarSeção(título: string) {
     const índice = seções.findIndex((seção) => seção.título === título);
+
+    if (perfilAtivo) {
+      indicadorSemTransição = true;
+      aoSelecionar(título, índice);
+      seçãoSelecionada = título;
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          indicadorSemTransição = false;
+        });
+      });
+      return;
+    }
+
     aoSelecionar(título, índice);
     seçãoSelecionada = título;
   }
@@ -67,6 +87,8 @@
 >
   <span
     class="indicador-secao"
+    class:sem-transição={indicadorSemTransição}
+    class:oculto={perfilAtivo}
     style={`--posicao-secao-vertical: ${10 + Math.max(seções.findIndex((seção) => seção.título === seçãoSelecionada), 0) * 52}px; --posicao-indicador-mobile: ${posiçãoIndicadorMobile}px`}
     aria-hidden="true"
   ></span>
@@ -75,23 +97,23 @@
     <button
       type="button"
       class="botao-secao"
-      class:selecionada={seção.título === seçãoSelecionada}
+      class:selecionada={!perfilAtivo && seção.título === seçãoSelecionada}
       onclick={() => selecionarSeção(seção.título)}
       aria-label={seção.título}
-      aria-current={seção.título === seçãoSelecionada ? 'page' : undefined}
+      aria-current={!perfilAtivo && seção.título === seçãoSelecionada ? 'page' : undefined}
       data-título={seção.título}
     >
       {#if Ícone}
         <Ícone
           size={20}
-          weight={seção.título === seçãoSelecionada ? 'fill' : 'regular'}
+          weight={!perfilAtivo && seção.título === seçãoSelecionada ? 'fill' : 'regular'}
         />
       {/if}
       <span class="rótulo-secao">{seção.título}</span>
     </button>
   {/each}
   {#if login}
-    <button type="button" class="login-desktop" aria-label={`Login: ${login.nome}`} data-nome={login.nome}>
+    <button type="button" class="login-desktop" class:selecionada={perfilAtivo} aria-label={`Login: ${login.nome}`} data-nome={login.nome} onclick={aoSelecionarPerfil}>
       {#if login.foto}
         <img src={login.foto} alt="" />
       {/if}
@@ -171,6 +193,11 @@
     outline-offset: 2px;
   }
 
+  .login-desktop.selecionada {
+    color: var(--cor-primaria);
+    background-color: rgb(99 102 241 / 12%);
+  }
+
   .login-desktop:hover,
   .login-desktop:focus-visible {
     background-color: #ddd;
@@ -178,6 +205,15 @@
 
   .rótulo-secao {
     display: none;
+  }
+
+  .indicador-secao.sem-transição {
+    transition: none;
+  }
+
+  .indicador-secao.oculto {
+    visibility: hidden;
+    opacity: 0;
   }
 
   .indicador-secao {

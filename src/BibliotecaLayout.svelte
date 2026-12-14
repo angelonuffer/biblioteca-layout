@@ -13,7 +13,7 @@
     seções = [],
     seçãoSelecionada = '',
     corPrimária = '#6366f1',
-    login = null
+    login = $bindable(null)
   }: {
     título?: string;
     seções?: {
@@ -35,6 +35,7 @@
     login?: {
       nome: string;
       foto?: string;
+      rota?: string;
     } | null;
   } = $props();
 
@@ -44,6 +45,7 @@
   let direçãoSeção = $state<'próxima' | 'anterior'>('próxima');
   let índiceItemSelecionado = $state<number | null>(null);
   let termoBusca = $state('');
+  let perfilAtivo = $state(false);
 
   let itemSelecionado = $derived(
     índiceItemSelecionado === null
@@ -62,6 +64,14 @@
   function atualizarPelaUrl() {
     termoBusca = '';
     const rotaAtual = normalizarRota(window.location.pathname);
+    if (login?.rota && normalizarRota(login.rota) === rotaAtual) {
+      perfilAtivo = true;
+      seçãoSelecionada = '';
+      índiceItemSelecionado = null;
+      return;
+    }
+
+    perfilAtivo = false;
     const seção = seções.find((item) =>
       item.rota && normalizarRota(item.rota) === rotaAtual
     );
@@ -96,6 +106,7 @@
   });
 
   function selecionarSeção(títuloSeção: string, novoÍndice: number) {
+    perfilAtivo = false;
     termoBusca = '';
     const índiceAnterior = Math.max(
       seções.findIndex((seção) => seção.título === seçãoSelecionada),
@@ -111,6 +122,28 @@
       if (normalizarRota(window.location.pathname) !== normalizarRota(rota)) {
         window.history.pushState({ seção: seção.rota }, '', rota);
       }
+    }
+  }
+
+  function selecionarPerfil() {
+    perfilAtivo = true;
+    seçãoSelecionada = '';
+    índiceItemSelecionado = null;
+    termoBusca = '';
+    if (login?.rota) {
+      const rota = `/${login.rota.replace(/^\/+|\/+$/g, '')}`;
+      if (normalizarRota(window.location.pathname) !== normalizarRota(rota)) {
+        window.history.pushState({ perfil: true }, '', rota);
+      }
+    }
+  }
+
+  function deslogar() {
+    login = null;
+    perfilAtivo = false;
+    const seção = seções.find((item) => item.título === seçãoSelecionada) ?? seções[0];
+    if (seção?.rota) {
+      window.history.pushState({ seção: seção.rota }, '', `/${seção.rota.replace(/^\/+|\/+$/g, '')}`);
     }
   }
 
@@ -146,7 +179,7 @@
       <h1>{título}</h1>
     {/if}
     {#if login}
-      <button type="button" class="login-mobile" aria-label={`Login: ${login.nome}`}>
+      <button type="button" class="login-mobile" aria-label={`Login: ${login.nome}`} onclick={selecionarPerfil}>
         {#if login.foto}
           <img src={login.foto} alt="" />
         {/if}
@@ -161,7 +194,9 @@
       bind:seçãoSelecionada
       {corPrimária}
       {login}
+      {perfilAtivo}
       aoSelecionar={selecionarSeção}
+      aoSelecionarPerfil={selecionarPerfil}
     />
     {#key seçãoSelecionada}
       <Lista
@@ -172,6 +207,8 @@
         {direçãoSeção}
         aoNavegarSeção={navegarPorArrasto}
         {corPrimária}
+        perfil={perfilAtivo ? login : null}
+        aoDeslogar={deslogar}
       />
     {/key}
     <div class="busca-mobile" class:detalhe-ativo={índiceItemSelecionado !== null}>

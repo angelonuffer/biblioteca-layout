@@ -146,5 +146,6 @@ export default {
   login: {
     nome: "Usuário",
     foto: "/favicon.svg",
+    rota: "perfil",
   },
 };
