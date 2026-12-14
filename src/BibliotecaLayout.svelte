@@ -43,7 +43,7 @@
       apresentação?: Component;
       opções?: {
         rótulo: string;
-        ação: (aplicativo: unknown) => unknown;
+        ação: (aplicativo: unknown) => unknown | Promise<unknown>;
       }[];
     } | null;
   } = $props();
@@ -173,11 +173,11 @@
     }
   }
 
-  function executarOpção(opção: {
+  async function executarOpção(opção: {
     rótulo: string;
-    ação: (aplicativo: unknown) => unknown;
+    ação: (aplicativo: unknown) => unknown | Promise<unknown>;
   }) {
-    const resultado = opção.ação({
+    const resultado = await opção.ação({
       título,
       seções,
       seçãoSelecionada,

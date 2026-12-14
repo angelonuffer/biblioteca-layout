@@ -156,7 +156,7 @@ export default {
     opções: [
       {
         rótulo: "Logar como Usuário",
-        ação: (aplicativo: any) => ({
+        ação: async (aplicativo: any) => ({
           ...aplicativo,
           login: {
             ...aplicativo.login,

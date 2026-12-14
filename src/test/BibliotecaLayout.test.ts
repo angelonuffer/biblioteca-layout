@@ -85,4 +85,36 @@ describe('BibliotecaLayout', () => {
     expect(screen.getAllByRole('button', { name: 'Login: Usuário' })).toHaveLength(2);
     expect(screen.getAllByRole('img', { hidden: true })).toHaveLength(2);
   });
+
+  it('aguarda ações assíncronas das opções de login', async () => {
+    render(BibliotecaLayout, {
+      título: 'Minha biblioteca',
+      login: {
+        opções: [
+          {
+            rótulo: 'Entrar',
+            ação: async (aplicativo: any) => ({
+              ...aplicativo,
+              login: {
+                ...aplicativo.login,
+                usuário: { nome: 'Usuário assíncrono', foto: '/async.svg' },
+              },
+            }),
+          },
+        ],
+      },
+      seções: [
+        {
+          título: 'Músicas',
+          rota: 'musicas',
+          ícone: Ícone,
+          itens: [],
+        },
+      ],
+    });
+
+    await fireEvent.click(screen.getByRole('button', { name: 'Entrar' }));
+
+    expect(screen.getAllByRole('button', { name: 'Login: Usuário assíncrono' })).toHaveLength(2);
+  });
 });
