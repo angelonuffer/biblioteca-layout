@@ -261,8 +261,7 @@
 
   .botao-secao:hover,
   .botao-secao:focus-visible {
-    transform: translateY(-2px);
-    box-shadow: 0 4px 10px var(--cor-sombra);
+    background-color: color-mix(in srgb, var(--cor-primaria) 10%, transparent);
   }
 
   .botao-secao:hover :global(svg),
@@ -300,11 +299,6 @@
   .botao-secao:focus-visible {
     outline: 2px solid currentColor;
     outline-offset: 2px;
-  }
-
-  .botao-secao.selecionada,
-  .botao-secao:hover {
-    background-color: var(--cor-superficie);
   }
 
   @media (max-width: 700px) {
@@ -365,6 +359,7 @@
     .botao-secao:focus-visible {
       transform: none;
       box-shadow: none;
+      background: transparent;
     }
 
     .botao-secao::after {
