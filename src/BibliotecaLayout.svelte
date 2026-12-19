@@ -285,12 +285,14 @@
     </div>
   {:else}
     <div class="apresentacao-layout">
-      {#if configuraçãoLogin?.apresentação}
-        {@const Apresentação = configuraçãoLogin.apresentação}
-        <Apresentação />
-      {:else}
-        <div class="apresentação-padrão" aria-label="Apresentação"></div>
-      {/if}
+      <div class="apresentacao-conteudo">
+        {#if configuraçãoLogin?.apresentação}
+          {@const Apresentação = configuraçãoLogin.apresentação}
+          <Apresentação />
+        {:else}
+          <div class="apresentação-padrão" aria-label="Apresentação"></div>
+        {/if}
+      </div>
       {#if opções.length > 0}
         <aside class="menu-login" aria-label="Opções">
           {#each opções as opção}
@@ -367,10 +369,17 @@
 
   .apresentacao-layout {
     flex: 1 1 auto;
+    min-width: 0;
     min-height: 0;
     display: grid;
-    grid-template-columns: 1fr 30rem;
+    grid-template-columns: minmax(0, 1fr) 30rem;
     gap: 8px;
+  }
+
+  .apresentacao-conteudo {
+    min-width: 0;
+    min-height: 0;
+    overflow: auto;
   }
 
   .menu-login {
@@ -380,9 +389,12 @@
     padding: 12px;
     border-radius: 8px;
     background: var(--cor-superficie);
+    min-width: 0;
+    box-sizing: border-box;
   }
 
   .menu-login button {
+    width: 100%;
     min-height: 42px;
     border: 0;
     border-radius: 8px;
@@ -391,6 +403,7 @@
     color: inherit;
     font: inherit;
     cursor: pointer;
+    box-sizing: border-box;
   }
 
   .botao-voltar {
@@ -411,12 +424,23 @@
       box-sizing: border-box;
     }
 
+    main:has(.apresentacao-layout) {
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+
     .apresentacao-layout {
-      grid-template-columns: 1fr;
-      grid-template-rows: 1fr auto;
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: minmax(0, 1fr) auto;
+      gap: 0;
+    }
+
+    .apresentacao-conteudo {
+      overflow-x: hidden;
+      overflow-y: auto;
     }
 
     .menu-login {
+      border-radius: 0;
       border-left: 0;
       border-top: 1px solid var(--cor-borda);
     }
