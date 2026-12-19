@@ -370,6 +370,7 @@
     min-height: 0;
     display: grid;
     grid-template-columns: 1fr 30rem;
+    gap: 8px;
   }
 
   .menu-login {
