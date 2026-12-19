@@ -171,7 +171,7 @@
     max-width: 12rem;
     padding: 0.375rem 0.5rem;
     border-radius: 6px;
-    background-color: #bbb;
+    background-color: var(--cor-superficie-elevada);
     color: inherit;
     font-size: 0.75rem;
     line-height: 1rem;
@@ -195,12 +195,12 @@
 
   .login-desktop.selecionada {
     color: var(--cor-primaria);
-    background-color: rgb(99 102 241 / 12%);
+    background-color: color-mix(in srgb, var(--cor-primaria) 12%, transparent);
   }
 
   .login-desktop:hover,
   .login-desktop:focus-visible {
-    background-color: #ddd;
+    background-color: var(--cor-superficie);
   }
 
   .rótulo-secao {
@@ -262,7 +262,7 @@
   .botao-secao:hover,
   .botao-secao:focus-visible {
     transform: translateY(-2px);
-    box-shadow: 0 4px 10px rgb(0 0 0 / 12%);
+    box-shadow: 0 4px 10px var(--cor-sombra);
   }
 
   .botao-secao:hover :global(svg),
@@ -283,7 +283,7 @@
     border-radius: 6px;
     font-size: 0.75rem;
     line-height: 1rem;
-    background-color: #bbb;
+    background-color: var(--cor-superficie-elevada);
     opacity: 0;
     pointer-events: none;
     transition:
@@ -304,27 +304,7 @@
 
   .botao-secao.selecionada,
   .botao-secao:hover {
-    background-color: #ddd;
-  }
-
-  @media (prefers-color-scheme: dark) {
-    .botao-secao.selecionada,
-    .botao-secao:hover {
-      background-color: #222;
-    }
-
-    .botao-secao::after {
-      background-color: #444;
-    }
-
-    .login-desktop::after {
-      background-color: #444;
-    }
-
-    .login-desktop:hover,
-    .login-desktop:focus-visible {
-      background-color: #222;
-    }
+    background-color: var(--cor-superficie);
   }
 
   @media (max-width: 700px) {
@@ -342,8 +322,8 @@
       gap: 0;
       padding: 6px 8px env(safe-area-inset-bottom);
       box-sizing: border-box;
-      background: #eee;
-      border-top: 1px solid rgb(0 0 0 / 8%);
+      background: var(--cor-fundo);
+      border-top: 1px solid var(--cor-borda-fraca);
     }
 
     .login-desktop {
@@ -397,12 +377,6 @@
       line-height: 1rem;
     }
 
-    @media (prefers-color-scheme: dark) {
-      .navegacao {
-        background: #111;
-        border-top-color: rgb(255 255 255 / 8%);
-      }
-    }
   }
 
   @media (prefers-reduced-motion: reduce) {

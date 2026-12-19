@@ -299,7 +299,7 @@
     gap: 8px;
     padding: 12px;
     overflow-y: auto;
-    background-color: #ddd;
+    background-color: var(--cor-superficie);
   }
 
   .busca {
@@ -324,7 +324,7 @@
     border: 0;
     border-radius: 8px;
     padding: 8px 10px 8px 36px;
-    background-color: rgb(255 255 255 / 55%);
+    background-color: var(--cor-superficie-fraca);
     color: inherit;
     font: inherit;
   }
@@ -364,8 +364,8 @@
     padding: 8px 16px;
     border: 0;
     border-radius: 8px;
-    background: #c52b2b;
-    color: white;
+    background: var(--cor-erro);
+    color: var(--cor-texto-contraste);
     font: inherit;
     font-weight: 600;
     cursor: pointer;
@@ -373,12 +373,12 @@
 
   .deslogar:hover,
   .deslogar:focus-visible {
-    background: #a91f1f;
+    background: var(--cor-erro-hover);
   }
 
   .sem-resultados {
     margin: 8px;
-    color: rgb(0 0 0 / 60%);
+    color: var(--cor-texto-secundario);
     font-size: 0.875rem;
   }
 
@@ -402,7 +402,7 @@
 
   .item-lista:hover,
   .item-lista.selecionado {
-    background-color: #ccc;
+    background-color: var(--cor-superficie-secundaria);
   }
 
   .item-lista:hover {
@@ -421,7 +421,7 @@
   .campo-resultado {
     min-width: 0;
     margin: 2px 0 0;
-    color: rgb(0 0 0 / 65%);
+    color: var(--cor-texto-secundario-forte);
     font-size: 0.875rem;
     line-height: 1.35;
   }
@@ -456,29 +456,6 @@
   .lista.direção-anterior .item-lista {
     animation: chegar-de-cima 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
     animation-delay: calc(var(--ordem-item) * 35ms);
-  }
-
-  @media (prefers-color-scheme: dark) {
-    .lista {
-      background-color: #222;
-    }
-
-    .busca input {
-      background-color: rgb(255 255 255 / 8%);
-    }
-
-    .sem-resultados {
-      color: rgb(255 255 255 / 60%);
-    }
-
-    .item-lista:hover,
-    .item-lista.selecionado {
-      background-color: #333;
-    }
-
-    .campo-resultado {
-      color: rgb(255 255 255 / 65%);
-    }
   }
 
   @media (max-width: 700px) {
@@ -548,18 +525,12 @@
 
     .item-lista {
       min-height: 56px;
-      border-bottom: 1px solid rgb(0 0 0 / 8%);
+      border-bottom: 1px solid var(--cor-borda-fraca);
       border-radius: 0;
     }
 
     .item-lista:hover {
       transform: none;
-    }
-
-    @media (prefers-color-scheme: dark) {
-      .item-lista {
-        border-bottom-color: rgb(255 255 255 / 8%);
-      }
     }
 
     @media (prefers-reduced-motion: reduce) {

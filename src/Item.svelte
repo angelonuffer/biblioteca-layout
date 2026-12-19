@@ -243,7 +243,7 @@
     box-sizing: border-box;
     border-radius: 8px;
     padding: 10px;
-    background-color: rgb(221 221 221 / 55%);
+    background-color: var(--cor-campo);
   }
 
   .item dl div.campo-lógico {
@@ -280,11 +280,11 @@
 
   .item .botao-primário {
     background: var(--cor-primaria);
-    color: #fff;
+    color: var(--cor-texto-contraste);
   }
 
   .item .botao-secundário {
-    background: #ddd;
+    background: var(--cor-superficie);
     color: inherit;
   }
 
@@ -301,7 +301,7 @@
     border-radius: 8px;
     padding: 8px 10px;
     font: inherit;
-    background-color: #ddd;
+    background-color: var(--cor-superficie);
   }
 
   .item input:focus,
@@ -334,7 +334,7 @@
     border-radius: 999px;
     padding: 3px;
     box-sizing: border-box;
-    background-color: #bbb;
+    background-color: var(--cor-switch-trilha);
     transition:
       background-color 160ms ease,
       border-color 160ms ease;
@@ -345,8 +345,8 @@
     width: 18px;
     height: 18px;
     border-radius: 50%;
-    background-color: #fff;
-    box-shadow: 0 1px 3px rgb(0 0 0 / 24%);
+    background-color: var(--cor-switch-pino);
+    box-shadow: 0 1px 3px var(--cor-sombra-forte);
     transition: transform 160ms ease;
   }
 
@@ -363,31 +363,6 @@
     outline-offset: 2px;
   }
 
-  @media (prefers-color-scheme: dark) {
-    .item input {
-      background-color: #222;
-    }
-
-    .item dd {
-      background-color: rgb(34 34 34 / 55%);
-    }
-
-    .item dl div.campo-lógico dd {
-      background: transparent;
-    }
-
-    .item .botao-secundário {
-      background: #333;
-    }
-
-    .item .switch-trilha {
-      background-color: #555;
-    }
-
-    .item .switch input:checked + .switch-trilha {
-      background-color: var(--cor-primaria);
-    }
-  }
 
   @media (max-width: 700px) {
     .item {

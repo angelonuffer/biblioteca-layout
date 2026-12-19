@@ -1,0 +1,17 @@
+@media (prefers-color-scheme: dark) {
+  :root {
+    --cor-fundo: #111;
+    --cor-superficie: #222;
+    --cor-superficie-secundaria: #333;
+    --cor-superficie-elevada: #444;
+    --cor-superficie-fraca: rgb(255 255 255 / 8%);
+    --cor-superficie-forte: #222;
+    --cor-campo: rgb(34 34 34 / 55%);
+    --cor-switch-trilha: #555;
+    --cor-switch-pino: #fff;
+    --cor-texto-secundario: rgb(255 255 255 / 60%);
+    --cor-texto-secundario-forte: rgb(255 255 255 / 65%);
+    --cor-borda-fraca: rgb(255 255 255 / 8%);
+    --cor-borda: rgb(255 255 255 / 10%);
+  }
+}

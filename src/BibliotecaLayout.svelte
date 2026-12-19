@@ -1,5 +1,7 @@
 <script lang="ts">
   import '@fontsource-variable/inter';
+  import './tema-claro.scss';
+  import './tema-escuro.scss';
   import { onMount } from 'svelte';
   import type { Component } from 'svelte';
   import ArrowLeftIcon from 'phosphor-svelte/lib/ArrowLeftIcon';
@@ -313,25 +315,12 @@
   }
 
   :global(body) {
-    background-color: #eee;
+    background-color: var(--cor-fundo);
   }
 
   @media (prefers-color-scheme: dark) {
     :root {
       color-scheme: dark;
-    }
-
-    :global(body) {
-      background-color: #111;
-    }
-
-    .menu-login {
-      border-left-color: rgb(255 255 255 / 10%);
-      background: #222;
-    }
-
-    .menu-login button {
-      background: rgb(255 255 255 / 8%);
     }
   }
 
@@ -388,8 +377,8 @@
     flex-direction: column;
     gap: 8px;
     padding: 12px;
-    border-left: 1px solid rgb(0 0 0 / 10%);
-    background: #ddd;
+    border-left: 1px solid var(--cor-borda);
+    background: var(--cor-superficie);
   }
 
   .menu-login button {
@@ -397,7 +386,7 @@
     border: 0;
     border-radius: 8px;
     padding: 8px 12px;
-    background: rgb(255 255 255 / 55%);
+    background: var(--cor-superficie-fraca);
     color: inherit;
     font: inherit;
     cursor: pointer;
@@ -428,7 +417,7 @@
 
     .menu-login {
       border-left: 0;
-      border-top: 1px solid rgb(0 0 0 / 10%);
+      border-top: 1px solid var(--cor-borda);
     }
 
     .barra-titulo {
@@ -510,8 +499,8 @@
       display: block;
       padding: 8px 12px;
       box-sizing: border-box;
-      background: #eee;
-      border-top: 1px solid rgb(0 0 0 / 8%);
+      background: var(--cor-fundo);
+      border-top: 1px solid var(--cor-borda-fraca);
     }
 
     .busca-mobile :global(svg) {
@@ -530,7 +519,7 @@
       border: 0;
       border-radius: 8px;
       padding: 8px 10px 8px 36px;
-      background-color: rgb(255 255 255 / 55%);
+      background-color: var(--cor-superficie-fraca);
       color: inherit;
       font: inherit;
     }
@@ -543,17 +532,6 @@
 
     .busca-mobile.detalhe-ativo {
       display: none;
-    }
-
-    @media (prefers-color-scheme: dark) {
-      .busca-mobile {
-        background: #111;
-        border-top-color: rgb(255 255 255 / 8%);
-      }
-
-      .busca-mobile input {
-        background-color: rgb(255 255 255 / 8%);
-      }
     }
 
   }
