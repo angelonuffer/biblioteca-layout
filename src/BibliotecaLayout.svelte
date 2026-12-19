@@ -369,7 +369,7 @@
     flex: 1 1 auto;
     min-height: 0;
     display: grid;
-    grid-template-columns: 1fr 16rem;
+    grid-template-columns: 1fr 30rem;
   }
 
   .menu-login {
