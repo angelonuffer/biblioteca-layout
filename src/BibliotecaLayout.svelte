@@ -377,7 +377,7 @@
     flex-direction: column;
     gap: 8px;
     padding: 12px;
-    border-left: 1px solid var(--cor-borda);
+    border-radius: 8px;
     background: var(--cor-superficie);
   }
 
