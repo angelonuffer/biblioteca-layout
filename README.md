@@ -40,7 +40,7 @@ O Vite iniciará o servidor de desenvolvimento e exibirá o endereço local no t
 
 ## Configuração
 
-`src/BibliotecaLayout.svelte` recebe a configuração usada pela aplicação. A demonstração fica em `src/demo.ts`.
+`src/BibliotecaLayout.svelte` recebe a configuração usada pela aplicação. A demonstração fica em `src/demo/`.
 
 ```ts
 import MúsicaIcon from 'phosphor-svelte/lib/MusicNoteIcon';
@@ -76,7 +76,7 @@ No ponto de entrada, a configuração é montada junto ao componente:
 <script type="module">
   import { mount } from 'svelte';
   import BibliotecaLayout from './src/BibliotecaLayout.svelte';
-  import configuração from './src/demo.ts';
+  import configuração from './src/demo/index.ts';
 
   mount(BibliotecaLayout, {
     target: document.getElementById('app'),
