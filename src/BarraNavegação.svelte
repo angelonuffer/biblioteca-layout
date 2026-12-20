@@ -113,7 +113,7 @@
     </button>
   {/each}
   {#if login}
-    <button type="button" class="login-desktop" class:selecionada={perfilAtivo} aria-label={`Login: ${login.nome}`} data-nome={login.nome} onclick={aoSelecionarPerfil}>
+    <button type="button" class="login-desktop" class:selecionada={perfilAtivo} aria-label={`Login: ${login.nome}`} aria-pressed={perfilAtivo} data-nome={login.nome} onclick={aoSelecionarPerfil}>
       {#if login.foto}
         <img src={login.foto} alt="" />
       {/if}
@@ -193,14 +193,13 @@
     outline-offset: 2px;
   }
 
-  .login-desktop.selecionada {
-    color: var(--cor-primaria);
-    background-color: color-mix(in srgb, var(--cor-primaria) 12%, transparent);
-  }
-
-  .login-desktop:hover,
-  .login-desktop:focus-visible {
-    background-color: var(--cor-superficie);
+  .login-desktop.selecionada::before {
+    content: '';
+    position: absolute;
+    inset: 2px;
+    border: 2px solid var(--cor-primaria);
+    border-radius: 50%;
+    pointer-events: none;
   }
 
   .rótulo-secao {
