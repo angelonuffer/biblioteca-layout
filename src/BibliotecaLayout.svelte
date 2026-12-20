@@ -10,6 +10,38 @@
   import Lista from './Lista.svelte';
   import Item from './Item.svelte';
 
+  type Seção = {
+    título: string;
+    rota?: string;
+    ícone: Component;
+    campos?: {
+      rótulo: string;
+      campo: string;
+      tipo?: string;
+    }[];
+    itens?: {
+      título?: string;
+      [key: string]: unknown;
+    }[];
+  };
+
+  type Usuário = {
+    nome: string;
+    foto?: string;
+  };
+
+  type Login = {
+    nome?: string;
+    foto?: string;
+    rota?: string;
+    usuário?: Usuário | null;
+    apresentação?: Component;
+    opções?: {
+      rótulo: string;
+      ação: (aplicativo: unknown) => unknown | Promise<unknown>;
+    }[];
+  };
+
   let {
     título = '',
     seções = [],
@@ -17,41 +49,10 @@
     login = $bindable(null)
   }: {
     título: string;
-    seções?: {
-      título: string;
-      rota?: string;
-      ícone: Component;
-      campos?: {
-        rótulo: string;
-        campo: string;
-        tipo?: string;
-      }[];
-      itens?: {
-        título?: string;
-        [key: string]: unknown;
-      }[];
-    }[];
+    seções?: Seção[];
     corPrimária?: string;
-    login?: {
-      nome?: string;
-      foto?: string;
-      rota?: string;
-      usuário?: {
-        nome: string;
-        foto?: string;
-      } | null;
-      apresentação?: Component;
-      opções?: {
-        rótulo: string;
-        ação: (aplicativo: unknown) => unknown | Promise<unknown>;
-      }[];
-    } | null;
+    login?: Login | null;
   } = $props();
-
-  type Usuário = {
-    nome: string;
-    foto?: string;
-  };
 
   let seçãoSelecionada = $state('');
   let configuraçãoLogin = $derived(login);
