@@ -1,4 +1,6 @@
 import { createServer } from "node:http";
+import { watch } from "node:fs";
+import { resolve } from "node:path";
 import { joinSession, createCanvas } from "@microsoft/copilot-sdk/extension";
 import manifest from "./extension.json" with { type: "json" };
 import { readDefinitions } from "./definitions.mjs";
@@ -7,8 +9,26 @@ import { renderHtml } from "./renderer.mjs";
 const servers = new Map();
 
 async function startServer(instanceId, session, workingDirectory) {
-    const definitions = await readDefinitions(workingDirectory);
+    let definitions = await readDefinitions(workingDirectory);
+    let updateTimer;
+    const sourceDirectory = resolve(workingDirectory, "src");
+    const watcher = watch(sourceDirectory, (_eventType, filename) => {
+        if (filename !== "BibliotecaLayout.svelte") return;
+        clearTimeout(updateTimer);
+        updateTimer = setTimeout(async () => {
+            try {
+                definitions = await readDefinitions(workingDirectory);
+            } catch {
+                // Keep the last valid definitions while the source file is being edited.
+            }
+        }, 100);
+    });
     const server = createServer((req, res) => {
+        if (req.method === "GET" && req.url === "/definitions") {
+            res.writeHead(200, { "Content-Type": "application/json; charset=utf-8" });
+            res.end(JSON.stringify(definitions));
+            return;
+        }
         if (req.method === "POST" && req.url === "/add-context") {
             let body = "";
             req.setEncoding("utf8");
@@ -55,7 +75,7 @@ async function startServer(instanceId, session, workingDirectory) {
     await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
     const address = server.address();
     const port = typeof address === "object" && address ? address.port : 0;
-    return { server, url: `http://127.0.0.1:${port}/` };
+    return { server, watcher, url: `http://127.0.0.1:${port}/` };
 }
 
 const actionHandlers = {
@@ -92,6 +112,7 @@ await joinSession({
                 const entry = servers.get(ctx.instanceId);
                 if (entry) {
                     servers.delete(ctx.instanceId);
+                    entry.watcher.close();
                     await new Promise((resolve) => entry.server.close(() => resolve()));
                 }
             },

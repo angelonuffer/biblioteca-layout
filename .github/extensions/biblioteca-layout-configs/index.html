@@ -124,7 +124,7 @@
       <p id="context-status" role="status" aria-live="polite"></p>
     </main>
     <script>
-      const definitions = /*__DEFINITIONS__*/;
+      let definitions = /*__DEFINITIONS__*/;
       const status = document.getElementById("context-status");
       const select = document.getElementById("type-select");
       const requiredBody = document.getElementById("required-properties-body");
@@ -180,6 +180,24 @@
       discoverTypes().forEach((typeName) => select.add(new Option(typeName, typeName)));
       select.addEventListener("change", () => renderTable(select.value));
       renderTable("Raiz");
+
+      async function pollDefinitions() {
+        try {
+          const response = await fetch("/definitions");
+          if (!response.ok) return;
+          const nextDefinitions = await response.json();
+          if (JSON.stringify(nextDefinitions) === JSON.stringify(definitions)) return;
+          definitions = nextDefinitions;
+          const selectedType = select.value;
+          select.replaceChildren();
+          discoverTypes().forEach((typeName) => select.add(new Option(typeName, typeName)));
+          select.value = discoverTypes().includes(selectedType) ? selectedType : "Raiz";
+          renderTable(select.value);
+        } catch {
+          // O canvas continuará exibindo a última configuração válida.
+        }
+      }
+      setInterval(pollDefinitions, 1000);
 
       document.addEventListener("click", async (event) => {
         const button = event.target.closest(".add-context");

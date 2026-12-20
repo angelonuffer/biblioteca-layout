@@ -147,7 +147,6 @@ export default {
     series,
     jogos,
   ],
-  seçãoSelecionada: 'Músicas',
   corPrimária: '#6366f1',
   login: {
     usuário,
