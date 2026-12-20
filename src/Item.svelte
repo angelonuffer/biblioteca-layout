@@ -2,6 +2,7 @@
   import PencilSimpleIcon from 'phosphor-svelte/lib/PencilSimpleIcon';
   import FloppyDiskIcon from 'phosphor-svelte/lib/FloppyDiskIcon';
   import XIcon from 'phosphor-svelte/lib/XIcon';
+  import type { Campo } from './types';
 
   let {
     item = null,
@@ -13,11 +14,7 @@
       título?: string;
       [key: string]: unknown;
     } | null;
-    campos?: {
-      rótulo: string;
-      campo: string;
-      tipo?: string;
-    }[];
+    campos?: Campo[];
     ativo?: boolean;
     corPrimária?: string;
   } = $props();

@@ -9,20 +9,19 @@
   import BarraNavegação from './BarraNavegação.svelte';
   import Lista from './Lista.svelte';
   import Item from './Item.svelte';
+  import type { Campo } from './types';
+
+  type Item = {
+    título?: string;
+    [key: string]: unknown;
+  };
 
   type Seção = {
     título: string;
     rota?: string;
     ícone: Component;
-    campos?: {
-      rótulo: string;
-      campo: string;
-      tipo?: string;
-    }[];
-    itens?: {
-      título?: string;
-      [key: string]: unknown;
-    }[];
+    campos?: Campo[];
+    itens?: Item[];
   };
 
   type Usuário = {
@@ -30,28 +29,30 @@
     foto?: string;
   };
 
+  type Opção = {
+    rótulo: string;
+    ação: (aplicativo: unknown) => unknown | Promise<unknown>;
+  };
+
   type Login = {
-    nome?: string;
-    foto?: string;
     rota?: string;
     usuário?: Usuário | null;
     apresentação?: Component;
-    opções?: {
-      rótulo: string;
-      ação: (aplicativo: unknown) => unknown | Promise<unknown>;
-    }[];
+    opções?: Opção[];
   };
 
   let {
-    título = '',
-    seções = [],
-    corPrimária = '#6366f1',
-    login = $bindable(null)
+    título = $bindable(''),
+    seções = $bindable([]),
+    corPrimária = $bindable('#6366f1'),
+    login = $bindable(null),
+    logout = $bindable(undefined)
   }: {
     título: string;
     seções?: Seção[];
     corPrimária?: string;
     login?: Login | null;
+    logout?: (aplicativo: unknown) => Promise<unknown>;
   } = $props();
 
   let seçãoSelecionada = $state('');
@@ -119,14 +120,7 @@
   }
 
   onMount(() => {
-    if (configuraçãoLogin?.usuário) {
-      usuário = configuraçãoLogin.usuário;
-    } else if (configuraçãoLogin?.nome) {
-      usuário = {
-        nome: configuraçãoLogin.nome,
-        foto: configuraçãoLogin.foto,
-      };
-    }
+    usuário = configuraçãoLogin?.usuário ?? null;
     seçãoSelecionada = seções[0]?.título ?? '';
     atualizarPelaUrl();
     window.addEventListener('popstate', atualizarPelaUrl);
@@ -167,19 +161,47 @@
     }
   }
 
-  function deslogar() {
-    usuário = null;
+  async function deslogar() {
+    if (logout) {
+      const novaConfiguração = await logout({
+        título,
+        seções,
+        corPrimária,
+        login: configuraçãoLogin,
+        logout,
+      });
+      if (novaConfiguração && typeof novaConfiguração === 'object') {
+        const configurado = novaConfiguração as {
+          título?: string;
+          seções?: Seção[];
+          corPrimária?: string;
+          login?: Login | null;
+        };
+        if ('título' in configurado) título = configurado.título ?? '';
+        if ('seções' in configurado) seções = configurado.seções ?? [];
+        if ('corPrimária' in configurado) corPrimária = configurado.corPrimária ?? '#6366f1';
+        if ('login' in configurado) login = configurado.login ?? null;
+        if ('logout' in configurado) logout = configurado.logout;
+      }
+    } else {
+      login = configuraçãoLogin
+        ? { ...configuraçãoLogin, usuário: null }
+        : null;
+    }
+
+    usuário = configuraçãoLogin?.usuário ?? null;
     perfilAtivo = false;
-    const seção = seções.find((item) => item.título === seçãoSelecionada) ?? seções[0];
-    if (seção?.rota) {
-      window.history.pushState({ seção: seção.rota }, '', `/${seção.rota.replace(/^\/+|\/+$/g, '')}`);
+
+    if (!usuário) {
+      seçãoSelecionada = seções[0]?.título ?? '';
+      índiceItemSelecionado = null;
+      atualizarPelaUrl();
+    } else {
+      atualizarPelaUrl();
     }
   }
 
-  async function executarOpção(opção: {
-    rótulo: string;
-    ação: (aplicativo: unknown) => unknown | Promise<unknown>;
-  }) {
+  async function executarOpção(opção: Opção) {
     const resultado = await opção.ação({
       título,
       seções,
@@ -193,14 +215,8 @@
       if (novoLogin && typeof novoLogin === 'object') {
         const configurado = novoLogin as {
           usuário?: Usuário | null;
-          nome?: string;
-          foto?: string;
         };
-        if (configurado.usuário) {
-          usuário = configurado.usuário;
-        } else if (configurado.nome) {
-          usuário = { nome: configurado.nome, foto: configurado.foto };
-        }
+        usuário = configurado.usuário ?? null;
       }
     }
   }

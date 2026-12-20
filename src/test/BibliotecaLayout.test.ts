@@ -13,7 +13,7 @@ describe('BibliotecaLayout', () => {
   it('seleciona seções e atualiza a rota', async () => {
     render(BibliotecaLayout, {
       título: 'Minha biblioteca',
-      login: { nome: 'Usuário', foto: '/favicon.svg' },
+      login: { usuário: { nome: 'Usuário', foto: '/favicon.svg' } },
       seções: [
         {
           título: 'Músicas',
@@ -49,7 +49,7 @@ describe('BibliotecaLayout', () => {
   it('navega para o perfil pela rota configurada e permite deslogar', async () => {
     render(BibliotecaLayout, {
       título: 'Minha biblioteca',
-      login: { nome: 'Usuário', foto: '/favicon.svg', rota: 'perfil' },
+      login: { usuário: { nome: 'Usuário', foto: '/favicon.svg' }, rota: 'perfil' },
       seções: [
         {
           título: 'Músicas',
@@ -76,7 +76,7 @@ describe('BibliotecaLayout', () => {
   it('exibe o login na barra e no cabeçalho móvel', () => {
     render(BibliotecaLayout, {
       título: 'Minha biblioteca',
-      login: { nome: 'Usuário', foto: '/favicon.svg' },
+      login: { usuário: { nome: 'Usuário', foto: '/favicon.svg' } },
       seções: [
         {
           título: 'Músicas',
@@ -121,5 +121,88 @@ describe('BibliotecaLayout', () => {
     await fireEvent.click(screen.getByRole('button', { name: 'Entrar' }));
 
     expect(screen.getAllByRole('button', { name: 'Login: Usuário assíncrono' })).toHaveLength(2);
+  });
+
+  it('aguarda logout assíncrono e atualiza a nova configuração', async () => {
+    const logout = async (aplicativo: any) => ({
+      ...aplicativo,
+      título: 'Biblioteca atualizada',
+      corPrimária: '#123456',
+      seções: [
+        {
+          título: 'Nova seção',
+          rota: 'nova',
+          ícone: Ícone,
+          itens: [{ título: 'Novo item' }],
+          campos: [{ rótulo: 'Título', campo: 'título', tipo: 'texto' }],
+        },
+      ],
+      login: {
+        ...aplicativo.login,
+        usuário: null,
+      },
+    });
+
+    render(BibliotecaLayout, {
+      título: 'Minha biblioteca',
+      login: { usuário: { nome: 'Usuário', foto: '/favicon.svg' }, rota: 'perfil' },
+      seções: [
+        {
+          título: 'Músicas',
+          rota: 'musicas',
+          ícone: Ícone,
+          itens: [{ título: 'Imagine' }],
+        },
+      ],
+      logout,
+    });
+
+    await fireEvent.click(screen.getAllByRole('button', { name: 'Login: Usuário' })[0]);
+    await fireEvent.click(screen.getByRole('button', { name: 'Deslogar' }));
+
+    expect(screen.queryByRole('img', { name: 'Foto de Usuário' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Login: Usuário' })).not.toBeInTheDocument();
+    expect(screen.getByLabelText('Apresentação')).toBeInTheDocument();
+  });
+
+  it('mantém a aplicação ativa quando logout retorna um novo usuário', async () => {
+    const logout = async (aplicativo: any) => ({
+      ...aplicativo,
+      título: 'Biblioteca atualizada',
+      seções: [
+        {
+          título: 'Nova seção',
+          rota: 'nova',
+          ícone: Ícone,
+          itens: [{ título: 'Novo item' }],
+          campos: [{ rótulo: 'Título', campo: 'título', tipo: 'texto' }],
+        },
+      ],
+      login: {
+        ...aplicativo.login,
+        usuário: { nome: 'Usuário novo', foto: '/novo.svg' },
+      },
+    });
+
+    render(BibliotecaLayout, {
+      título: 'Minha biblioteca',
+      login: { usuário: { nome: 'Usuário', foto: '/favicon.svg' }, rota: 'perfil' },
+      seções: [
+        {
+          título: 'Músicas',
+          rota: 'musicas',
+          ícone: Ícone,
+          itens: [{ título: 'Imagine' }],
+        },
+      ],
+      logout,
+    });
+
+    await fireEvent.click(screen.getAllByRole('button', { name: 'Login: Usuário' })[0]);
+    await fireEvent.click(screen.getByRole('button', { name: 'Deslogar' }));
+
+    expect(screen.getByText('Biblioteca atualizada')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Nova seção' })).toBeInTheDocument();
+    expect(screen.getAllByRole('button', { name: 'Login: Usuário novo' })).toHaveLength(2);
   });
 });

@@ -165,4 +165,11 @@ export default {
       },
     ],
   },
+  logout: async (aplicativo: any) => ({
+    ...aplicativo,
+    login: {
+      ...aplicativo.login,
+      usuário: null,
+    },
+  }),
 };

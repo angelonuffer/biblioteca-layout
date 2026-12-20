@@ -1,5 +1,6 @@
 <script lang="ts">
   import MagnifyingGlassIcon from 'phosphor-svelte/lib/MagnifyingGlassIcon';
+  import type { Campo } from './types';
 
   let {
     itens = [],
@@ -16,11 +17,7 @@
       título?: string;
       [key: string]: unknown;
     }[];
-    campos?: {
-      rótulo: string;
-      campo: string;
-      tipo?: string;
-    }[];
+    campos?: Campo[];
     índiceSelecionado?: number | null;
     termoBusca?: string;
     direçãoSeção?: 'próxima' | 'anterior';
