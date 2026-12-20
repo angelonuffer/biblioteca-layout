@@ -1,0 +1,3 @@
+scripts:
+  - name: dev
+    command: npm ci && npm run dev

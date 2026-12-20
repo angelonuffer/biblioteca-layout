@@ -6,7 +6,7 @@ export default defineConfig({
   plugins: [svelte()],
   server: {
     allowedHosts: [
-      '.northcentralus.adcproxy.io',
+      '.adcproxy.io',
     ],
   },
 })
