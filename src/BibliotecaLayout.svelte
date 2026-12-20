@@ -16,15 +16,17 @@
     tipo?: string;
   };
 
+  type Item = {
+    título?: string;
+    [key: string]: unknown;
+  };
+
   type Seção = {
     título: string;
     rota?: string;
     ícone: Component;
     campos?: Campo[];
-    itens?: {
-      título?: string;
-      [key: string]: unknown;
-    }[];
+    itens?: Item[];
   };
 
   type Usuário = {
