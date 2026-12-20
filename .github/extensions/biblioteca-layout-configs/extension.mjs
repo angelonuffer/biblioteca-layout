@@ -29,6 +29,37 @@ async function startServer(instanceId, session, workingDirectory) {
             res.end(JSON.stringify(definitions));
             return;
         }
+        if (req.method === "POST" && req.url === "/add-type-context") {
+            let body = "";
+            req.setEncoding("utf8");
+            req.on("data", (chunk) => { body += chunk; });
+            req.on("end", async () => {
+                try {
+                    const payload = JSON.parse(body || "{}");
+                    const typeName = String(payload.type || "");
+                    const fields = definitions[typeName];
+                    if (!Array.isArray(fields)) {
+                        res.writeHead(400, { "Content-Type": "application/json; charset=utf-8" });
+                        res.end(JSON.stringify({ error: "Tipo inválido." }));
+                        return;
+                    }
+                    await session.rpc.extensions.sendAttachmentsToMessage({
+                        instanceId,
+                        attachments: [{
+                            type: "extension_context",
+                            title: typeName,
+                            payload: { name: typeName, fields },
+                        }],
+                    });
+                    res.writeHead(200, { "Content-Type": "application/json; charset=utf-8" });
+                    res.end(JSON.stringify({ added: true }));
+                } catch {
+                    res.writeHead(500, { "Content-Type": "application/json; charset=utf-8" });
+                    res.end(JSON.stringify({ error: "Não foi possível adicionar o tipo ao contexto." }));
+                }
+            });
+            return;
+        }
         if (req.method === "POST" && req.url === "/add-context") {
             let body = "";
             req.setEncoding("utf8");

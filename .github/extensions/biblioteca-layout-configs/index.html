@@ -102,6 +102,9 @@
       <div class="type-selector">
         <label for="type-select"><strong>Tipo</strong></label>
         <select id="type-select" aria-label="Selecionar tipo"></select>
+        <button type="button" id="add-type-context" class="add-context" aria-label="Adicionar tipo ao contexto do prompt" title="Adicionar tipo ao contexto">
+          <svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M224 128a8 8 0 0 1-8 8h-80v80a8 8 0 0 1-16 0v-80H40a8 8 0 0 1 0-16h80V40a8 8 0 0 1 16 0v80h80a8 8 0 0 1 8 8Z"/></svg>
+        </button>
       </div>
       <section class="property-section" id="required-section">
         <h2>Propriedades obrigatórias</h2>
@@ -200,6 +203,26 @@
       setInterval(pollDefinitions, 1000);
 
       document.addEventListener("click", async (event) => {
+        const typeButton = event.target.closest("#add-type-context");
+        if (typeButton) {
+          typeButton.disabled = true;
+          status.textContent = "Adicionando tipo ao contexto...";
+          try {
+            const response = await fetch("/add-type-context", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ type: select.value })
+            });
+            const result = await response.json();
+            if (!response.ok) throw new Error(result.error || "Falha ao adicionar");
+            status.textContent = "Tipo adicionado ao próximo prompt.";
+          } catch (error) {
+            status.textContent = error instanceof Error ? error.message : "Falha ao adicionar";
+          } finally {
+            typeButton.disabled = false;
+          }
+          return;
+        }
         const button = event.target.closest(".add-context");
         if (!button) return;
         button.disabled = true;
