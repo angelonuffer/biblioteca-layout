@@ -34,16 +34,18 @@
     foto?: string;
   };
 
+  type Opção = {
+    rótulo: string;
+    ação: (aplicativo: unknown) => unknown | Promise<unknown>;
+  };
+
   type Login = {
     nome?: string;
     foto?: string;
     rota?: string;
     usuário?: Usuário | null;
     apresentação?: Component;
-    opções?: {
-      rótulo: string;
-      ação: (aplicativo: unknown) => unknown | Promise<unknown>;
-    }[];
+    opções?: Opção[];
   };
 
   let {
@@ -180,10 +182,7 @@
     }
   }
 
-  async function executarOpção(opção: {
-    rótulo: string;
-    ação: (aplicativo: unknown) => unknown | Promise<unknown>;
-  }) {
+  async function executarOpção(opção: Opção) {
     const resultado = await opção.ação({
       título,
       seções,
