@@ -9,7 +9,7 @@
   import BarraNavegação from './BarraNavegação.svelte';
   import Lista from './Lista.svelte';
   import Item from './Item.svelte';
-  import type { Campo } from './types';
+  import type { Campo } from './Campo.svelte';
 
   type Item = {
     título?: string;
