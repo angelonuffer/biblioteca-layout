@@ -10,15 +10,17 @@
   import Lista from './Lista.svelte';
   import Item from './Item.svelte';
 
+  type Campo = {
+    rótulo: string;
+    campo: string;
+    tipo?: string;
+  };
+
   type Seção = {
     título: string;
     rota?: string;
     ícone: Component;
-    campos?: {
-      rótulo: string;
-      campo: string;
-      tipo?: string;
-    }[];
+    campos?: Campo[];
     itens?: {
       título?: string;
       [key: string]: unknown;
