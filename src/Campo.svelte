@@ -5,6 +5,7 @@
     tipo: 'texto' | 'número' | 'data' | 'lógico';
     valor?: unknown;
     editando?: boolean;
+    editável?: boolean;
   };
 </script>
 
@@ -15,6 +16,7 @@
     tipo,
     valor = $bindable(),
     editando = false,
+    editável = true,
   }: Campo = $props();
 
   function tipoInput(tipo: Campo['tipo']) {
@@ -48,7 +50,7 @@
   }
 </script>
 
-{#if editando}
+{#if editando && editável}
   <label class:campo-lógico={tipo === 'lógico'}>
     <span>{rótulo}</span>
     {#if tipo === 'lógico'}

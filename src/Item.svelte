@@ -44,7 +44,9 @@
     if (!item) return;
 
     for (const campo of campos) {
-      item[campo.campo] = rascunho[campo.campo];
+      if (campo.editável !== false) {
+        item[campo.campo] = rascunho[campo.campo];
+      }
     }
     editando = false;
   }

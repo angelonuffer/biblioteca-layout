@@ -104,7 +104,7 @@ No ponto de entrada, a configuração é montada junto ao componente:
 | `campos` | `Campo[]` | Não | Definição dos campos exibidos no painel de detalhes. |
 | `itens` | `Item[]` | Não | Objetos exibidos na lista da seção. |
 
-Cada campo aceita `rótulo`, `campo` e `tipo`. Os tipos reconhecidos são `texto`, `número`, `data` e `lógico` (também aceitos como `text`, `number`, `date` e `boolean`).
+Cada campo aceita `rótulo`, `campo`, `tipo` e `editável`. Os tipos reconhecidos são `texto`, `número`, `data` e `lógico` (também aceitos como `text`, `number`, `date` e `boolean`). A propriedade `editável` é opcional e padrão `true`; use `editável: false` para impedir a alteração de um campo.
 
 ## Demonstração
 
