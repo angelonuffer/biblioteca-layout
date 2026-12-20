@@ -41,14 +41,21 @@
       code { font-family: var(--font-mono, monospace); }
       .type-link {
         border: 0;
-        border-bottom: 1px dotted var(--text-color-muted, #656d76);
         padding: 0;
         background: transparent;
         color: var(--text-color-default, #1f2328);
         font: inherit;
         cursor: pointer;
+        text-decoration-line: underline;
+        text-decoration-style: dotted;
+        text-decoration-color: var(--text-color-muted, #656d76);
+        text-decoration-thickness: 1px;
+        text-underline-offset: 3px;
       }
-      .type-link:hover { color: #6366f1; border-bottom-color: #6366f1; }
+      .type-link:hover {
+        color: #6366f1;
+        text-decoration-color: #6366f1;
+      }
       .required-mark {
         margin-left: 6px;
         color: var(--true-color-red, #cf222e);
@@ -152,11 +159,27 @@
       }
 
       function renderType(type) {
-        const customName = discoverTypes().find((name) => name !== "Raiz" && String(type).includes(name));
-        if (customName) {
-          return '<button type="button" class="type-link" data-type="' + customName + '"><code>' + type + '</code></button>';
+        const escapeHtml = (value) => String(value)
+          .replaceAll("&", "&amp;")
+          .replaceAll("<", "&lt;")
+          .replaceAll(">", "&gt;");
+        const identifierPattern = /[\p{L}_$][\p{L}\p{N}_$]*/gu;
+        let result = "";
+        let previousEnd = 0;
+        for (const match of String(type).matchAll(identifierPattern)) {
+          result += escapeHtml(String(type).slice(previousEnd, match.index));
+          const identifier = match[0];
+          if (Object.hasOwn(definitions, identifier)) {
+            result += '<button type="button" class="type-link" data-type="' +
+              escapeHtml(identifier).replaceAll('"', "&quot;") +
+              '"><code>' + escapeHtml(identifier) + '</code></button>';
+          } else {
+            result += escapeHtml(identifier);
+          }
+          previousEnd = match.index + identifier.length;
         }
-        return '<code>' + type + '</code>';
+        result += escapeHtml(String(type).slice(previousEnd));
+        return '<code>' + result + '</code>';
       }
 
       function renderTable(typeName) {
