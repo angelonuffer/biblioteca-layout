@@ -16,7 +16,7 @@
     corPrimária = '#6366f1',
     login = $bindable(null)
   }: {
-    título?: string;
+    título: string;
     seções?: {
       título: string;
       rota?: string;
