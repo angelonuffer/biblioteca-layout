@@ -42,15 +42,17 @@
   };
 
   let {
-    título = '',
-    seções = [],
-    corPrimária = '#6366f1',
-    login = $bindable(null)
+    título = $bindable(''),
+    seções = $bindable([]),
+    corPrimária = $bindable('#6366f1'),
+    login = $bindable(null),
+    logout = $bindable(undefined)
   }: {
     título: string;
     seções?: Seção[];
     corPrimária?: string;
     login?: Login | null;
+    logout?: (aplicativo: unknown) => Promise<unknown>;
   } = $props();
 
   let seçãoSelecionada = $state('');
@@ -159,12 +161,43 @@
     }
   }
 
-  function deslogar() {
-    usuário = null;
+  async function deslogar() {
+    if (logout) {
+      const novaConfiguração = await logout({
+        título,
+        seções,
+        corPrimária,
+        login: configuraçãoLogin,
+        logout,
+      });
+      if (novaConfiguração && typeof novaConfiguração === 'object') {
+        const configurado = novaConfiguração as {
+          título?: string;
+          seções?: Seção[];
+          corPrimária?: string;
+          login?: Login | null;
+        };
+        if ('título' in configurado) título = configurado.título ?? '';
+        if ('seções' in configurado) seções = configurado.seções ?? [];
+        if ('corPrimária' in configurado) corPrimária = configurado.corPrimária ?? '#6366f1';
+        if ('login' in configurado) login = configurado.login ?? null;
+        if ('logout' in configurado) logout = configurado.logout;
+      }
+    } else {
+      login = configuraçãoLogin
+        ? { ...configuraçãoLogin, usuário: null }
+        : null;
+    }
+
+    usuário = configuraçãoLogin?.usuário ?? null;
     perfilAtivo = false;
-    const seção = seções.find((item) => item.título === seçãoSelecionada) ?? seções[0];
-    if (seção?.rota) {
-      window.history.pushState({ seção: seção.rota }, '', `/${seção.rota.replace(/^\/+|\/+$/g, '')}`);
+
+    if (!usuário) {
+      seçãoSelecionada = seções[0]?.título ?? '';
+      índiceItemSelecionado = null;
+      atualizarPelaUrl();
+    } else {
+      atualizarPelaUrl();
     }
   }
 
