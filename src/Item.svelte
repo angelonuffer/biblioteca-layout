@@ -156,6 +156,7 @@
   .detalhe .ações {
     order: 0;
     display: flex;
+    flex-direction: row;
     justify-content: flex-end;
     gap: 8px;
     margin-bottom: 8px;
@@ -181,7 +182,6 @@
 
   .detalhe :global(.tooltip) {
     position: relative;
-    margin-left: auto;
   }
 
   @media (max-width: 700px) {
