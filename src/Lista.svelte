@@ -1,5 +1,10 @@
 <script lang="ts">
   import MagnifyingGlassIcon from 'phosphor-svelte/lib/MagnifyingGlassIcon';
+  import PencilSimpleIcon from 'phosphor-svelte/lib/PencilSimpleIcon';
+  import FloppyDiskIcon from 'phosphor-svelte/lib/FloppyDiskIcon';
+  import XIcon from 'phosphor-svelte/lib/XIcon';
+  import Tooltip from './Tooltip.svelte';
+  import Botão from './Botão.svelte';
   import type { Campo } from './Campo.svelte';
 
   let {
@@ -11,7 +16,8 @@
     aoNavegarSeção = () => false,
     corPrimária = '#6366f1',
     perfil = null,
-    aoDeslogar = () => {}
+    aoDeslogar = () => {},
+    aoEditarPerfil = () => {}
   }: {
     itens?: {
       título?: string;
@@ -28,7 +34,12 @@
       foto?: string;
     } | null;
     aoDeslogar?: () => void;
+    aoEditarPerfil?: (perfil: { nome: string; foto?: string }) => void | Promise<void>;
   } = $props();
+
+  let editandoPerfil = $state(false);
+  let nomePerfil = $state('');
+  let fotoPerfil = $state<string | undefined>(undefined);
 
   let deslocamentoArrasto = $state(0);
   let arrastando = $state(false);
@@ -220,6 +231,43 @@
     termoBusca = valor;
     índiceSelecionado = null;
   }
+
+  function iniciarEdiçãoPerfil() {
+    nomePerfil = perfil?.nome ?? '';
+    fotoPerfil = perfil?.foto;
+    editandoPerfil = true;
+  }
+
+  function cancelarEdiçãoPerfil() {
+    nomePerfil = perfil?.nome ?? '';
+    fotoPerfil = perfil?.foto;
+    editandoPerfil = false;
+  }
+
+  async function salvarEdiçãoPerfil() {
+    const nome = nomePerfil.trim();
+    if (!nome) return;
+
+    if (perfil) {
+      perfil.nome = nome;
+      perfil.foto = fotoPerfil;
+    }
+
+    await aoEditarPerfil({ nome, foto: fotoPerfil });
+    editandoPerfil = false;
+  }
+
+  function selecionarFotoPerfil(evento: Event) {
+    const entrada = evento.currentTarget as HTMLInputElement;
+    const arquivo = entrada.files?.[0];
+    if (!arquivo) return;
+
+    const leitor = new FileReader();
+    leitor.onload = () => {
+      fotoPerfil = typeof leitor.result === 'string' ? leitor.result : undefined;
+    };
+    leitor.readAsDataURL(arquivo);
+  }
 </script>
 
 <section
@@ -238,12 +286,87 @@
   onpointercancel={cancelarArrasto}
 >
   {#if perfil}
-    <div class="perfil">
-      {#if perfil.foto}
-        <img src={perfil.foto} alt={`Foto de ${perfil.nome}`} />
-      {/if}
-      <h2>{perfil.nome}</h2>
-      <button type="button" class="deslogar" onclick={aoDeslogar}>Deslogar</button>
+    <div class="perfil-completo">
+      <div class="linha-editar">
+        {#if editandoPerfil}
+          <div class="ações-editar">
+            <Tooltip texto="Cancelar" posicao="abaixo">
+              {#snippet crianças()}
+                <Botão variante="secundário" ícone aria-label="Cancelar" onclick={cancelarEdiçãoPerfil}>
+                  {#snippet crianças()}
+                    <XIcon size={18} weight="bold" aria-hidden="true" />
+                  {/snippet}
+                </Botão>
+              {/snippet}
+            </Tooltip>
+            <Tooltip texto="Salvar" posicao="abaixo">
+              {#snippet crianças()}
+                <Botão variante="primário" ícone tipo="submit" forma="form-edição-perfil" aria-label="Salvar">
+                  {#snippet crianças()}
+                    <FloppyDiskIcon size={18} weight="bold" aria-hidden="true" />
+                  {/snippet}
+                </Botão>
+              {/snippet}
+            </Tooltip>
+          </div>
+        {:else}
+          <Tooltip texto="Editar perfil" posicao="abaixo">
+            {#snippet crianças()}
+              <Botão
+                variante="primário"
+                ícone
+                aria-label="Editar perfil"
+                onclick={iniciarEdiçãoPerfil}
+              >
+                {#snippet crianças()}
+                  <PencilSimpleIcon size={20} weight="bold" aria-hidden="true" />
+                {/snippet}
+              </Botão>
+            {/snippet}
+          </Tooltip>
+        {/if}
+      </div>
+      <div class="perfil">
+        {#if editandoPerfil}
+          <form id="form-edição-perfil" class="edição-perfil" onsubmit={(evento) => {
+            evento.preventDefault();
+            salvarEdiçãoPerfil();
+          }}>
+            <label class="foto-perfil">
+              {#if fotoPerfil}
+                <img src={fotoPerfil} alt={`Foto de ${nomePerfil}`} />
+              {:else}
+                <span class="foto-vazia" aria-hidden="true"></span>
+              {/if}
+              <span>Alterar foto</span>
+              <input
+                type="file"
+                accept="image/*"
+                aria-label="Foto do perfil"
+                onchange={selecionarFotoPerfil}
+              />
+            </label>
+            <label class="nome-perfil">
+              <span>Nome</span>
+              <input
+                type="text"
+                aria-label="Nome do perfil"
+                bind:value={nomePerfil}
+              />
+            </label>
+          </form>
+        {:else}
+          {#if perfil.foto}
+            <img src={perfil.foto} alt={`Foto de ${perfil.nome}`} />
+          {/if}
+          <h2>{perfil.nome}</h2>
+          <div class="ações-perfil">
+            <Botão variante="erro" onclick={aoDeslogar}>
+              {#snippet crianças()}Deslogar{/snippet}
+            </Botão>
+          </div>
+        {/if}
+      </div>
     </div>
   {:else if itensFiltrados.length > 0}
     {#each itensFiltrados as resultado, posição}
@@ -299,6 +422,10 @@
     background-color: var(--cor-superficie);
   }
 
+  .lista.perfil-ativo {
+    overflow: visible;
+  }
+
   .busca {
     position: relative;
     flex: 0 0 auto;
@@ -336,6 +463,25 @@
     display: none;
   }
 
+  .perfil-completo {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .linha-editar {
+    flex: 0 0 auto;
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  .ações-editar {
+    display: flex;
+    gap: 8px;
+  }
+
   .perfil {
     flex: 1;
     display: flex;
@@ -356,21 +502,69 @@
     margin: 0;
   }
 
-  .deslogar {
-    min-height: 42px;
-    padding: 8px 16px;
-    border: 0;
-    border-radius: 8px;
-    background: var(--cor-erro);
-    color: var(--cor-texto-contraste);
-    font: inherit;
-    font-weight: 600;
+  .edição-perfil {
+    width: min(280px, 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .foto-perfil,
+  .nome-perfil {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .foto-perfil {
     cursor: pointer;
   }
 
-  .deslogar:hover,
-  .deslogar:focus-visible {
-    background: var(--cor-erro-hover);
+  .foto-perfil input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+  }
+
+  .foto-vazia {
+    width: 96px;
+    height: 96px;
+    border-radius: 50%;
+    background: var(--cor-superficie-secundaria);
+  }
+
+  .nome-perfil {
+    width: 100%;
+  }
+
+  .nome-perfil span {
+    align-self: flex-start;
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  .nome-perfil input {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 42px;
+    border: 0;
+    border-radius: 8px;
+    padding: 8px 10px;
+    background: var(--cor-superficie-fraca);
+    color: inherit;
+    font: inherit;
+  }
+
+  .nome-perfil input:focus-visible {
+    outline: 2px solid var(--cor-primaria);
+  }
+
+  .ações-perfil {
+    display: flex;
+    gap: 8px;
   }
 
   .sem-resultados {

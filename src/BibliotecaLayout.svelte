@@ -9,9 +9,10 @@
   import BarraNavegação from './BarraNavegação.svelte';
   import Lista from './Lista.svelte';
   import Item from './Item.svelte';
+  import Botão from './Botão.svelte';
   import type { Campo } from './Campo.svelte';
 
-  type Item = {
+  type ItemColeção = {
     título?: string;
     [key: string]: unknown;
   };
@@ -21,7 +22,7 @@
     rota?: string;
     ícone: Component;
     campos?: Campo[];
-    itens?: Item[];
+    itens?: ItemColeção[];
   };
 
   type Usuário = {
@@ -39,6 +40,7 @@
     usuário?: Usuário | null;
     apresentação?: Component;
     opções?: Opção[];
+    editarPerfil?: (aplicativo: unknown) => unknown | Promise<unknown>;
   };
 
   let {
@@ -46,13 +48,15 @@
     seções = $bindable([]),
     corPrimária = $bindable('#6366f1'),
     login = $bindable(null),
-    logout = $bindable(undefined)
+    logout = $bindable(undefined),
+    editarPerfil = $bindable(undefined)
   }: {
     título: string;
     seções?: Seção[];
     corPrimária?: string;
     login?: Login | null;
     logout?: (aplicativo: unknown) => Promise<unknown>;
+    editarPerfil?: (aplicativo: unknown) => unknown | Promise<unknown>;
   } = $props();
 
   let seçãoSelecionada = $state('');
@@ -176,6 +180,7 @@
           seções?: Seção[];
           corPrimária?: string;
           login?: Login | null;
+          logout?: (aplicativo: unknown) => Promise<unknown>;
         };
         if ('título' in configurado) título = configurado.título ?? '';
         if ('seções' in configurado) seções = configurado.seções ?? [];
@@ -183,6 +188,7 @@
         if ('login' in configurado) login = configurado.login ?? null;
         if ('logout' in configurado) logout = configurado.logout;
       }
+
     } else {
       login = configuraçãoLogin
         ? { ...configuraçãoLogin, usuário: null }
@@ -199,6 +205,63 @@
     } else {
       atualizarPelaUrl();
     }
+  }
+
+  async function editarPerfilDoUsuário(perfilEditado?: { nome: string; foto?: string }) {
+    const ação = editarPerfil ?? configuraçãoLogin?.editarPerfil;
+
+    if (perfilEditado) {
+      login = configuraçãoLogin
+        ? {
+            ...configuraçãoLogin,
+            usuário: {
+              nome: perfilEditado.nome,
+              ...(perfilEditado.foto ? { foto: perfilEditado.foto } : {}),
+            },
+          }
+        : null;
+      configuraçãoLogin = login;
+    }
+
+    if (ação) {
+      const loginEditado = perfilEditado && configuraçãoLogin
+        ? {
+            ...configuraçãoLogin,
+            usuário: {
+              nome: perfilEditado.nome,
+              ...(perfilEditado.foto ? { foto: perfilEditado.foto } : {}),
+            },
+          }
+        : configuraçãoLogin;
+      const novaConfiguração = await ação({
+        título,
+        seções,
+        seçãoSelecionada,
+        corPrimária,
+        login: loginEditado,
+        logout,
+        editarPerfil: ação,
+      });
+
+      if (novaConfiguração && typeof novaConfiguração === 'object') {
+        const configurado = novaConfiguração as {
+          título?: string;
+          seções?: Seção[];
+          corPrimária?: string;
+          login?: Login | null;
+          logout?: (aplicativo: unknown) => Promise<unknown>;
+          editarPerfil?: (aplicativo: unknown) => unknown | Promise<unknown>;
+        };
+        if ('título' in configurado) título = configurado.título ?? '';
+        if ('seções' in configurado) seções = configurado.seções ?? [];
+        if ('corPrimária' in configurado) corPrimária = configurado.corPrimária ?? '#6366f1';
+        if ('login' in configurado) login = configurado.login ?? null;
+        if ('logout' in configurado) logout = configurado.logout;
+        if ('editarPerfil' in configurado) editarPerfil = configurado.editarPerfil;
+      }
+    }
+
+    usuário = configuraçãoLogin?.usuário ?? null;
   }
 
   async function executarOpção(opção: Opção) {
@@ -282,6 +345,7 @@
           {corPrimária}
           perfil={perfilAtivo ? usuário : null}
           aoDeslogar={deslogar}
+          aoEditarPerfil={editarPerfilDoUsuário}
         />
       {/key}
     <div class="busca-mobile" class:detalhe-ativo={índiceItemSelecionado !== null}>
@@ -313,9 +377,9 @@
       {#if opções.length > 0}
         <aside class="menu-login" aria-label="Opções">
           {#each opções as opção}
-            <button type="button" onclick={() => executarOpção(opção)}>
-              {opção.rótulo}
-            </button>
+            <Botão variante="secundário" onclick={() => executarOpção(opção)}>
+              {#snippet crianças()} {opção.rótulo} {/snippet}
+            </Botão>
           {/each}
         </aside>
       {/if}
@@ -410,16 +474,8 @@
     box-sizing: border-box;
   }
 
-  .menu-login button {
+  .menu-login :global(.botao) {
     width: 100%;
-    min-height: 42px;
-    border: 0;
-    border-radius: 8px;
-    padding: 8px 12px;
-    background: var(--cor-superficie-fraca);
-    color: inherit;
-    font: inherit;
-    cursor: pointer;
     box-sizing: border-box;
   }
 

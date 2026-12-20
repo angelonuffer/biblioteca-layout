@@ -4,6 +4,7 @@
   import XIcon from 'phosphor-svelte/lib/XIcon';
   import CampoComponent from './Campo.svelte';
   import Tooltip from './Tooltip.svelte';
+  import Botão from './Botão.svelte';
   import type { Campo } from './Campo.svelte';
 
   let {
@@ -63,39 +64,46 @@
       {#if editando}
         <Tooltip texto="Cancelar" posicao="abaixo">
           {#snippet crianças()}
-            <button
-              type="button"
-              class="botao-secundário botao-ação"
+            <Botão
+              variante="secundário"
+              ícone
               aria-label="Cancelar"
               onclick={cancelarEdição}
             >
-              <XIcon size={18} weight="bold" aria-hidden="true" />
-            </button>
+              {#snippet crianças()}
+                <XIcon size={18} weight="bold" aria-hidden="true" />
+              {/snippet}
+            </Botão>
           {/snippet}
         </Tooltip>
         <Tooltip texto="Salvar" posicao="abaixo">
           {#snippet crianças()}
-            <button
-              type="submit"
-              form="form-item"
-              class="botao-primário botao-ação"
+            <Botão
+              variante="primário"
+              ícone
+              tipo="submit"
+              forma="form-item"
               aria-label="Salvar"
             >
-              <FloppyDiskIcon size={18} weight="bold" aria-hidden="true" />
-            </button>
+              {#snippet crianças()}
+                <FloppyDiskIcon size={18} weight="bold" aria-hidden="true" />
+              {/snippet}
+            </Botão>
           {/snippet}
         </Tooltip>
       {:else}
         <Tooltip texto="Editar item" posicao="abaixo">
           {#snippet crianças()}
-            <button
-              type="button"
-              class="botao-primário botao-editar"
+            <Botão
+              variante="primário"
+              ícone
               aria-label="Editar item"
               onclick={iniciarEdição}
             >
-              <PencilSimpleIcon size={18} weight="bold" aria-hidden="true" />
-            </button>
+              {#snippet crianças()}
+                <PencilSimpleIcon size={18} weight="bold" aria-hidden="true" />
+              {/snippet}
+            </Botão>
           {/snippet}
         </Tooltip>
       {/if}
@@ -153,10 +161,6 @@
     margin-bottom: 8px;
   }
 
-  .detalhe .ações button {
-    display: inline-flex;
-  }
-
   .item {
     flex: 1 1 auto;
     min-width: 0;
@@ -175,40 +179,9 @@
     margin: 0 0 16px;
   }
 
-  .detalhe button {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    min-height: 42px;
-    border: 0;
-    border-radius: 8px;
-    padding: 8px 14px;
-    font: inherit;
-    font-weight: 600;
-    cursor: pointer;
-  }
-
-  .detalhe .botao-primário {
-    background: var(--cor-primaria);
-    color: var(--cor-texto-contraste);
-  }
-
-  .detalhe .botao-secundário {
-    background: var(--cor-superficie);
-    color: inherit;
-  }
-
-  .detalhe .botao-editar {
+  .detalhe :global(.tooltip) {
     position: relative;
-    width: 42px;
-    padding: 0;
     margin-left: auto;
-  }
-
-  .detalhe .botao-ação {
-    width: 42px;
-    padding: 0;
   }
 
   @media (max-width: 700px) {
