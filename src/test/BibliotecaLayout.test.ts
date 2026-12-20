@@ -73,6 +73,67 @@ describe('BibliotecaLayout', () => {
     expect(screen.queryByRole('button', { name: 'Login: Usuário' })).not.toBeInTheDocument();
   });
 
+  it('abre a edição do perfil e permite alterar nome e foto', async () => {
+    render(BibliotecaLayout, {
+      título: 'Minha biblioteca',
+      login: {
+        usuário: { nome: 'Usuário', foto: '/favicon.svg' },
+        rota: 'perfil',
+        editarPerfil: async (aplicativo: any) => ({
+          ...aplicativo,
+          login: {
+            ...aplicativo.login,
+            usuário: { nome: 'Usuário editado', foto: '/editado.svg' },
+          },
+        }),
+      },
+      seções: [
+        {
+          título: 'Músicas',
+          rota: 'musicas',
+          ícone: Ícone,
+          itens: [],
+        },
+      ],
+    });
+
+    await fireEvent.click(screen.getAllByRole('button', { name: 'Login: Usuário' })[0]);
+    await fireEvent.click(screen.getByRole('button', { name: 'Editar perfil' }));
+
+    const campoNome = screen.getByRole('textbox', { name: 'Nome do perfil' });
+    await fireEvent.input(campoNome, { target: { value: 'Usuário editado' } });
+    await fireEvent.click(screen.getByRole('button', { name: 'Salvar' }));
+
+    expect(screen.getByRole('heading', { name: 'Usuário editado' })).toBeInTheDocument();
+  });
+
+  it('salva localmente o nome do perfil sem ação configurada', async () => {
+    render(BibliotecaLayout, {
+      título: 'Minha biblioteca',
+      login: {
+        usuário: { nome: 'Usuário', foto: '/favicon.svg' },
+        rota: 'perfil',
+      },
+      seções: [
+        {
+          título: 'Músicas',
+          rota: 'musicas',
+          ícone: Ícone,
+          itens: [],
+        },
+      ],
+    });
+
+    await fireEvent.click(screen.getAllByRole('button', { name: 'Login: Usuário' })[0]);
+    await fireEvent.click(screen.getByRole('button', { name: 'Editar perfil' }));
+
+    const campoNome = screen.getByRole('textbox', { name: 'Nome do perfil' });
+    await fireEvent.input(campoNome, { target: { value: 'Nome salvo' } });
+    await fireEvent.click(screen.getByRole('button', { name: 'Salvar' }));
+
+    expect(screen.getByRole('heading', { name: 'Nome salvo' })).toBeInTheDocument();
+  });
+
   it('exibe o login na barra e no cabeçalho móvel', () => {
     render(BibliotecaLayout, {
       título: 'Minha biblioteca',
