@@ -70,4 +70,35 @@ describe('Item', () => {
     expect(item.título).toBe('Original');
     expect(screen.getByText('Original')).toBeInTheDocument();
   });
+
+  it('não permite editar campos configurados como não editáveis', async () => {
+    const item = {
+      título: 'Original',
+      ano: 1975,
+    };
+
+    render(Item, {
+      item,
+      ativo: true,
+      campos: [
+        { rótulo: 'Título', campo: 'título', tipo: 'texto', editável: false },
+        { rótulo: 'Ano', campo: 'ano', tipo: 'número' },
+      ],
+    });
+
+    await fireEvent.click(screen.getByRole('button', { name: 'Editar item' }));
+
+    expect(screen.queryByRole('textbox', { name: 'Título' })).not.toBeInTheDocument();
+    expect(screen.getByText('Original')).toBeInTheDocument();
+
+    await fireEvent.input(screen.getByRole('spinbutton', { name: 'Ano' }), {
+      target: { value: '1980' },
+    });
+    await fireEvent.click(screen.getByRole('button', { name: 'Salvar' }));
+
+    expect(item).toEqual({
+      título: 'Original',
+      ano: 1980,
+    });
+  });
 });
