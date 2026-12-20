@@ -108,86 +108,117 @@
   }
 </script>
 
-<article
-  class="item"
+<div
+  class="detalhe"
   class:detalhe-ativo={ativo}
   style={`--cor-primaria: ${corPrimária}`}
 >
   {#if item}
-    {#if editando}
-      <form onsubmit={(event) => {
-        event.preventDefault();
-        salvarEdição();
-      }}>
-        {#each campos as campo}
-          <label class:campo-lógico={tipoÉLógico(campo.tipo)}>
-            <span>{campo.rótulo}</span>
-            {#if tipoÉLógico(campo.tipo)}
-              <span class="switch">
-                <input
-                  type="checkbox"
-                  role="switch"
-                  aria-label={campo.rótulo}
-                  checked={Boolean(rascunho[campo.campo])}
-                  onchange={(event) => atualizarCampo(
-                    campo.campo,
-                    event.currentTarget.checked,
-                    campo.tipo
-                  )}
-                />
-                <span class="switch-trilha" aria-hidden="true">
-                  <span class="switch-pino"></span>
-                </span>
-              </span>
-            {:else}
-              <input
-                type={tipoInput(campo.tipo)}
-                aria-label={campo.rótulo}
-                value={rascunho[campo.campo] ?? ''}
-                oninput={(event) => atualizarCampo(
-                  campo.campo,
-                  event.currentTarget.value,
-                  campo.tipo
-                )}
-              />
-            {/if}
-          </label>
-        {/each}
-        <div class="ações">
-          <button type="button" class="botao-secundário" onclick={cancelarEdição}>
-            <XIcon size={18} weight="bold" aria-hidden="true" />
-            <span>Cancelar</span>
-          </button>
-          <button type="submit" class="botao-primário">
-            <FloppyDiskIcon size={18} weight="bold" aria-hidden="true" />
-            <span>Salvar</span>
-          </button>
-        </div>
-      </form>
-    {:else}
-      <dl>
-        {#each campos as campo}
-          <div class:campo-lógico={tipoÉLógico(campo.tipo)}>
-            <dt>{campo.rótulo}</dt>
-            {#if tipoÉLógico(campo.tipo)}
-              <dd>{rascunho[campo.campo] ? 'Sim' : 'Não'}</dd>
-            {:else}
-              <dd>{rascunho[campo.campo] ?? '—'}</dd>
-            {/if}
-          </div>
-        {/each}
-      </dl>
-      <div class="ações">
+    <div class="ações">
+      {#if editando}
+        <button type="button" class="botao-secundário" onclick={cancelarEdição}>
+          <XIcon size={18} weight="bold" aria-hidden="true" />
+          <span>Cancelar</span>
+        </button>
+        <button type="submit" form="form-item" class="botao-primário">
+          <FloppyDiskIcon size={18} weight="bold" aria-hidden="true" />
+          <span>Salvar</span>
+        </button>
+      {:else}
         <button type="button" class="botao-primário botao-editar" onclick={iniciarEdição}>
           <PencilSimpleIcon size={18} weight="bold" aria-hidden="true" />
           <span>Editar item</span>
         </button>
-      </div>
-    {/if}
+      {/if}
+    </div>
   {/if}
-</article>
+
+  <article
+    class="item"
+    class:detalhe-ativo={ativo}
+  >
+    {#if item}
+      {#if editando}
+        <form
+          id="form-item"
+          onsubmit={(event) => {
+            event.preventDefault();
+            salvarEdição();
+          }}
+        >
+          {#each campos as campo}
+            <label class:campo-lógico={tipoÉLógico(campo.tipo)}>
+              <span>{campo.rótulo}</span>
+              {#if tipoÉLógico(campo.tipo)}
+                <span class="switch">
+                  <input
+                    type="checkbox"
+                    role="switch"
+                    aria-label={campo.rótulo}
+                    checked={Boolean(rascunho[campo.campo])}
+                    onchange={(event) => atualizarCampo(
+                      campo.campo,
+                      event.currentTarget.checked,
+                      campo.tipo
+                    )}
+                  />
+                  <span class="switch-trilha" aria-hidden="true">
+                    <span class="switch-pino"></span>
+                  </span>
+                </span>
+              {:else}
+                <input
+                  type={tipoInput(campo.tipo)}
+                  aria-label={campo.rótulo}
+                  value={rascunho[campo.campo] ?? ''}
+                  oninput={(event) => atualizarCampo(
+                    campo.campo,
+                    event.currentTarget.value,
+                    campo.tipo
+                  )}
+                />
+              {/if}
+            </label>
+          {/each}
+        </form>
+      {:else}
+        <dl>
+          {#each campos as campo}
+            <div class:campo-lógico={tipoÉLógico(campo.tipo)}>
+              <dt>{campo.rótulo}</dt>
+              {#if tipoÉLógico(campo.tipo)}
+                <dd>{rascunho[campo.campo] ? 'Sim' : 'Não'}</dd>
+              {:else}
+                <dd>{rascunho[campo.campo] ?? '—'}</dd>
+              {/if}
+            </div>
+          {/each}
+        </dl>
+      {/if}
+    {/if}
+  </article>
+</div>
 
 <style lang="scss">
+  .detalhe {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .detalhe .ações {
+    order: 0;
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+
+  .detalhe .ações button {
+    display: inline-flex;
+  }
+
   .item {
     flex: 1 1 auto;
     min-width: 0;
@@ -255,13 +286,7 @@
     background: transparent;
   }
 
-  .item .ações {
-    display: flex;
-    justify-content: flex-end;
-    gap: 8px;
-  }
-
-  .item button {
+  .detalhe button {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -275,17 +300,17 @@
     cursor: pointer;
   }
 
-  .item .botao-primário {
+  .detalhe .botao-primário {
     background: var(--cor-primaria);
     color: var(--cor-texto-contraste);
   }
 
-  .item .botao-secundário {
+  .detalhe .botao-secundário {
     background: var(--cor-superficie);
     color: inherit;
   }
 
-  .item .botao-editar {
+  .detalhe .botao-editar {
     width: auto;
     margin-left: auto;
   }
@@ -362,7 +387,7 @@
 
 
   @media (max-width: 700px) {
-    .item {
+    .detalhe {
       display: none;
       width: 100%;
       padding: 8px 12px 12px;
@@ -370,8 +395,8 @@
       overflow-y: auto;
     }
 
-    .item.detalhe-ativo {
-      display: block;
+    .detalhe.detalhe-ativo {
+      display: flex;
     }
   }
 </style>
