@@ -2,6 +2,7 @@
   import MagnifyingGlassIcon from 'phosphor-svelte/lib/MagnifyingGlassIcon';
   import PencilSimpleIcon from 'phosphor-svelte/lib/PencilSimpleIcon';
   import FloppyDiskIcon from 'phosphor-svelte/lib/FloppyDiskIcon';
+  import SignOutIcon from 'phosphor-svelte/lib/SignOutIcon';
   import XIcon from 'phosphor-svelte/lib/XIcon';
   import Tooltip from './Tooltip.svelte';
   import Botão from './Botão.svelte';
@@ -288,6 +289,19 @@
   {#if perfil}
     <div class="perfil-completo">
       <div class="linha-editar">
+        {#if !editandoPerfil}
+          <div class="ações-perfil">
+            <Tooltip texto="Deslogar" posicao="abaixo">
+              {#snippet crianças()}
+                <Botão variante="secundário" ícone aria-label="Deslogar" onclick={aoDeslogar}>
+                  {#snippet crianças()}
+                    <SignOutIcon size={20} weight="bold" aria-hidden="true" />
+                  {/snippet}
+                </Botão>
+              {/snippet}
+            </Tooltip>
+          </div>
+        {/if}
         {#if editandoPerfil}
           <div class="ações-editar">
             <Tooltip texto="Cancelar" posicao="abaixo">
@@ -313,7 +327,7 @@
           <Tooltip texto="Editar perfil" posicao="abaixo">
             {#snippet crianças()}
               <Botão
-                variante="primário"
+                variante="secundário"
                 ícone
                 aria-label="Editar perfil"
                 onclick={iniciarEdiçãoPerfil}
@@ -360,11 +374,6 @@
             <img src={perfil.foto} alt={`Foto de ${perfil.nome}`} />
           {/if}
           <h2>{perfil.nome}</h2>
-          <div class="ações-perfil">
-            <Botão variante="erro" onclick={aoDeslogar}>
-              {#snippet crianças()}Deslogar{/snippet}
-            </Botão>
-          </div>
         {/if}
       </div>
     </div>
@@ -474,7 +483,9 @@
   .linha-editar {
     flex: 0 0 auto;
     display: flex;
+    flex-direction: row;
     justify-content: flex-end;
+    gap: 8px;
   }
 
   .ações-editar {
