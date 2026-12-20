@@ -508,6 +508,7 @@
     }
 
     .apresentacao-conteudo {
+      margin: 8px;
       overflow-x: hidden;
       overflow-y: auto;
     }
