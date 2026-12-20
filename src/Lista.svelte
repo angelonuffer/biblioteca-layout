@@ -1,6 +1,6 @@
 <script lang="ts">
   import MagnifyingGlassIcon from 'phosphor-svelte/lib/MagnifyingGlassIcon';
-  import type { Campo } from './types';
+  import type { Campo } from './Campo.svelte';
 
   let {
     itens = [],
