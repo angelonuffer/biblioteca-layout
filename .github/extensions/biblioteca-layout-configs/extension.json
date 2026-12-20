@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "initialization": "module",
+  "canvases": [
+    {
+      "id": "biblioteca-layout-configs",
+      "displayName": "Configurações da Biblioteca Layout",
+      "description": "Exibe as opções de configuração disponíveis para o componente Biblioteca Layout.",
+      "actions": [
+        {
+          "name": "get_configurations",
+          "description": "Retorna em JSON todas as opções públicas de configuração."
+        }
+      ]
+    }
+  ]
+}
