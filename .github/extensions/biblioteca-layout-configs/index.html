@@ -1,0 +1,206 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#6366f1" />
+    <title>Configurações da Biblioteca Layout</title>
+    <style>
+      :root { --status-bar-color: #6366f1; }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background: var(--background-color-default, #ffffff);
+        color: var(--text-color-default, #1f2328);
+        font-family: var(--font-sans, Inter, system-ui, sans-serif);
+        line-height: 1.5;
+      }
+      main { max-width: 1080px; margin: 0 auto; padding: 24px; }
+      h1 { line-height: 1.2; margin: 0 0 8px; }
+      .subtitle { margin: 0 0 24px; color: var(--text-color-muted, #656d76); }
+      .type-selector { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
+      .type-selector select {
+        min-height: 40px;
+        min-width: 220px;
+        border: 1px solid var(--border-color-default, #d0d7de);
+        border-radius: 8px;
+        padding: 8px 36px 8px 10px;
+        background: var(--background-color-default, #ffffff);
+        color: var(--text-color-default, #1f2328);
+        font: inherit;
+      }
+      .table-wrap {
+        overflow-x: auto;
+        border: 1px solid var(--border-color-default, #d0d7de);
+        border-radius: 10px;
+      }
+      table { width: 100%; border-collapse: collapse; min-width: 720px; }
+      th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border-color-default, #d0d7de); vertical-align: top; }
+      tr:last-child td { border-bottom: 0; }
+      th { background: var(--background-color-muted, #f6f8fa); }
+      code { font-family: var(--font-mono, monospace); }
+      .type-link {
+        border: 0;
+        border-bottom: 1px dotted var(--text-color-muted, #656d76);
+        padding: 0;
+        background: transparent;
+        color: var(--text-color-default, #1f2328);
+        font: inherit;
+        cursor: pointer;
+      }
+      .type-link:hover { color: #6366f1; border-bottom-color: #6366f1; }
+      .required-mark {
+        margin-left: 6px;
+        color: var(--true-color-red, #cf222e);
+        font-size: 16px;
+        font-weight: 700;
+      }
+      .default-value {
+        display: inline-block;
+        padding: 2px 7px;
+        border-radius: 6px;
+        background: var(--background-color-muted, #f6f8fa);
+      }
+      .required-legend {
+        margin: 8px 0 0;
+        color: var(--text-color-muted, #656d76);
+        font-size: 13px;
+      }
+      .property-section { margin-top: 16px; }
+      .property-section h2 { margin: 0 0 8px; font-size: 16px; }
+      .property-section + .property-section { margin-top: 24px; }
+      .empty-properties {
+        padding: 12px;
+        color: var(--text-color-muted, #656d76);
+        border: 1px solid var(--border-color-default, #d0d7de);
+        border-radius: 10px;
+      }
+      .add-context {
+        width: 34px;
+        height: 34px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid var(--border-color-default, #d0d7de);
+        border-radius: 7px;
+        padding: 0;
+        background: var(--background-color-default, #ffffff);
+        color: var(--text-color-default, #1f2328);
+        cursor: pointer;
+      }
+      .add-context svg { width: 18px; height: 18px; }
+      .add-context:hover { border-color: #6366f1; background: var(--background-color-muted, #f6f8fa); }
+      .add-context:focus-visible { outline: 2px solid var(--color-focus-outline, #6366f1); outline-offset: 2px; }
+      #context-status { min-height: 20px; color: var(--text-color-muted, #656d76); }
+      @media (max-width: 700px) { main { padding: 16px; } }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Configurações da Biblioteca Layout</h1>
+      <p class="subtitle">Opções públicas aceitas pelo componente e pela demonstração.</p>
+      <div class="type-selector">
+        <label for="type-select"><strong>Tipo</strong></label>
+        <select id="type-select" aria-label="Selecionar tipo"></select>
+      </div>
+      <section class="property-section" id="required-section">
+        <h2>Propriedades obrigatórias</h2>
+        <div class="table-wrap" id="required-table-wrap">
+          <table>
+            <thead><tr><th>Propriedade</th><th>Tipo</th><th></th></tr></thead>
+            <tbody id="required-properties-body"></tbody>
+          </table>
+        </div>
+      </section>
+      <section class="property-section" id="optional-section">
+        <h2>Propriedades opcionais</h2>
+        <div class="table-wrap" id="optional-table-wrap">
+          <table>
+            <thead><tr><th>Propriedade</th><th>Tipo</th><th>Padrão</th><th></th></tr></thead>
+            <tbody id="optional-properties-body"></tbody>
+          </table>
+        </div>
+      </section>
+      <p id="context-status" role="status" aria-live="polite"></p>
+    </main>
+    <script>
+      const definitions = /*__DEFINITIONS__*/;
+      const status = document.getElementById("context-status");
+      const select = document.getElementById("type-select");
+      const requiredBody = document.getElementById("required-properties-body");
+      const optionalBody = document.getElementById("optional-properties-body");
+      const requiredWrap = document.getElementById("required-table-wrap");
+      const optionalWrap = document.getElementById("optional-table-wrap");
+      const requiredSection = document.getElementById("required-section");
+      const optionalSection = document.getElementById("optional-section");
+
+      function discoverTypes() {
+        const types = new Set(["Raiz"]);
+        Object.entries(definitions).forEach(([name, fields]) => {
+          types.add(name);
+          fields.forEach((field) => {
+            const matches = String(field.type).matchAll(/\b([A-ZÀ-Ü][A-Za-zÀ-ÿ]*)\b/g);
+            for (const match of matches) {
+              if (definitions[match[1]]) types.add(match[1]);
+            }
+          });
+        });
+        return [...types];
+      }
+
+      function renderType(type) {
+        const customName = discoverTypes().find((name) => name !== "Raiz" && String(type).includes(name));
+        if (customName) {
+          return '<button type="button" class="type-link" data-type="' + customName + '"><code>' + type + '</code></button>';
+        }
+        return '<code>' + type + '</code>';
+      }
+
+      function renderTable(typeName) {
+        const fields = definitions[typeName] || [];
+        const requiredFields = fields.filter((field) => field.required);
+        const optionalFields = fields.filter((field) => !field.required);
+        const renderRows = (items, includeDefault) => items.map((field) =>
+          '<tr><td><code>' + field.name + '</code></td><td>' + renderType(field.type) + '</td>' +
+          (includeDefault ? '<td><span class="default-value"><code>' + field.default + '</code></span></td>' : '') +
+          '<td><button type="button" class="add-context" data-option="' + typeName + ':' + field.name + '" aria-label="Adicionar ' + field.name + ' ao contexto do prompt" title="Adicionar ao contexto"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M224 128a8 8 0 0 1-8 8h-80v80a8 8 0 0 1-16 0v-80H40a8 8 0 0 1 0-16h80V40a8 8 0 0 1 16 0v80h80a8 8 0 0 1 8 8Z"/></svg></button></td></tr>'
+        ).join("");
+        requiredBody.innerHTML = renderRows(requiredFields, false);
+        optionalBody.innerHTML = renderRows(optionalFields, true);
+        requiredSection.style.display = requiredFields.length ? "" : "none";
+        optionalSection.style.display = optionalFields.length ? "" : "none";
+        document.querySelectorAll(".type-link").forEach((link) => {
+          link.addEventListener("click", () => {
+            select.value = link.dataset.type;
+            renderTable(link.dataset.type);
+          });
+        });
+      }
+
+      discoverTypes().forEach((typeName) => select.add(new Option(typeName, typeName)));
+      select.addEventListener("change", () => renderTable(select.value));
+      renderTable("Raiz");
+
+      document.addEventListener("click", async (event) => {
+        const button = event.target.closest(".add-context");
+        if (!button) return;
+        button.disabled = true;
+        status.textContent = "Adicionando opção ao contexto...";
+        try {
+          const response = await fetch("/add-context", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ option: button.dataset.option })
+          });
+          const result = await response.json();
+          if (!response.ok) throw new Error(result.error || "Falha ao adicionar");
+          status.textContent = "Opção adicionada ao próximo prompt.";
+        } catch (error) {
+          status.textContent = error instanceof Error ? error.message : "Falha ao adicionar";
+        } finally {
+          button.disabled = false;
+        }
+      });
+    </script>
+  </body>
+</html>
