@@ -41,14 +41,21 @@
       code { font-family: var(--font-mono, monospace); }
       .type-link {
         border: 0;
-        border-bottom: 1px dotted var(--text-color-muted, #656d76);
         padding: 0;
         background: transparent;
         color: var(--text-color-default, #1f2328);
         font: inherit;
         cursor: pointer;
+        text-decoration-line: underline;
+        text-decoration-style: dotted;
+        text-decoration-color: var(--text-color-muted, #656d76);
+        text-decoration-thickness: 1px;
+        text-underline-offset: 3px;
       }
-      .type-link:hover { color: #6366f1; border-bottom-color: #6366f1; }
+      .type-link:hover {
+        color: #6366f1;
+        text-decoration-color: #6366f1;
+      }
       .required-mark {
         margin-left: 6px;
         color: var(--true-color-red, #cf222e);
@@ -102,6 +109,9 @@
       <div class="type-selector">
         <label for="type-select"><strong>Tipo</strong></label>
         <select id="type-select" aria-label="Selecionar tipo"></select>
+        <button type="button" id="add-type-context" class="add-context" aria-label="Adicionar tipo ao contexto do prompt" title="Adicionar tipo ao contexto">
+          <svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M224 128a8 8 0 0 1-8 8h-80v80a8 8 0 0 1-16 0v-80H40a8 8 0 0 1 0-16h80V40a8 8 0 0 1 16 0v80h80a8 8 0 0 1 8 8Z"/></svg>
+        </button>
       </div>
       <section class="property-section" id="required-section">
         <h2>Propriedades obrigatórias</h2>
@@ -149,11 +159,27 @@
       }
 
       function renderType(type) {
-        const customName = discoverTypes().find((name) => name !== "Raiz" && String(type).includes(name));
-        if (customName) {
-          return '<button type="button" class="type-link" data-type="' + customName + '"><code>' + type + '</code></button>';
+        const escapeHtml = (value) => String(value)
+          .replaceAll("&", "&amp;")
+          .replaceAll("<", "&lt;")
+          .replaceAll(">", "&gt;");
+        const identifierPattern = /[\p{L}_$][\p{L}\p{N}_$]*/gu;
+        let result = "";
+        let previousEnd = 0;
+        for (const match of String(type).matchAll(identifierPattern)) {
+          result += escapeHtml(String(type).slice(previousEnd, match.index));
+          const identifier = match[0];
+          if (Object.hasOwn(definitions, identifier)) {
+            result += '<button type="button" class="type-link" data-type="' +
+              escapeHtml(identifier).replaceAll('"', "&quot;") +
+              '"><code>' + escapeHtml(identifier) + '</code></button>';
+          } else {
+            result += escapeHtml(identifier);
+          }
+          previousEnd = match.index + identifier.length;
         }
-        return '<code>' + type + '</code>';
+        result += escapeHtml(String(type).slice(previousEnd));
+        return '<code>' + result + '</code>';
       }
 
       function renderTable(typeName) {
@@ -200,6 +226,26 @@
       setInterval(pollDefinitions, 1000);
 
       document.addEventListener("click", async (event) => {
+        const typeButton = event.target.closest("#add-type-context");
+        if (typeButton) {
+          typeButton.disabled = true;
+          status.textContent = "Adicionando tipo ao contexto...";
+          try {
+            const response = await fetch("/add-type-context", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ type: select.value })
+            });
+            const result = await response.json();
+            if (!response.ok) throw new Error(result.error || "Falha ao adicionar");
+            status.textContent = "Tipo adicionado ao próximo prompt.";
+          } catch (error) {
+            status.textContent = error instanceof Error ? error.message : "Falha ao adicionar";
+          } finally {
+            typeButton.disabled = false;
+          }
+          return;
+        }
         const button = event.target.closest(".add-context");
         if (!button) return;
         button.disabled = true;
