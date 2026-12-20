@@ -13,7 +13,7 @@ describe('BibliotecaLayout', () => {
   it('seleciona seções e atualiza a rota', async () => {
     render(BibliotecaLayout, {
       título: 'Minha biblioteca',
-      login: { nome: 'Usuário', foto: '/favicon.svg' },
+      login: { usuário: { nome: 'Usuário', foto: '/favicon.svg' } },
       seções: [
         {
           título: 'Músicas',
@@ -49,7 +49,7 @@ describe('BibliotecaLayout', () => {
   it('navega para o perfil pela rota configurada e permite deslogar', async () => {
     render(BibliotecaLayout, {
       título: 'Minha biblioteca',
-      login: { nome: 'Usuário', foto: '/favicon.svg', rota: 'perfil' },
+      login: { usuário: { nome: 'Usuário', foto: '/favicon.svg' }, rota: 'perfil' },
       seções: [
         {
           título: 'Músicas',
@@ -76,7 +76,7 @@ describe('BibliotecaLayout', () => {
   it('exibe o login na barra e no cabeçalho móvel', () => {
     render(BibliotecaLayout, {
       título: 'Minha biblioteca',
-      login: { nome: 'Usuário', foto: '/favicon.svg' },
+      login: { usuário: { nome: 'Usuário', foto: '/favicon.svg' } },
       seções: [
         {
           título: 'Músicas',

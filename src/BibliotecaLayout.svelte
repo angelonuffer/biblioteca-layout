@@ -40,8 +40,6 @@
   };
 
   type Login = {
-    nome?: string;
-    foto?: string;
     rota?: string;
     usuário?: Usuário | null;
     apresentação?: Component;
@@ -125,14 +123,7 @@
   }
 
   onMount(() => {
-    if (configuraçãoLogin?.usuário) {
-      usuário = configuraçãoLogin.usuário;
-    } else if (configuraçãoLogin?.nome) {
-      usuário = {
-        nome: configuraçãoLogin.nome,
-        foto: configuraçãoLogin.foto,
-      };
-    }
+    usuário = configuraçãoLogin?.usuário ?? null;
     seçãoSelecionada = seções[0]?.título ?? '';
     atualizarPelaUrl();
     window.addEventListener('popstate', atualizarPelaUrl);
@@ -196,14 +187,8 @@
       if (novoLogin && typeof novoLogin === 'object') {
         const configurado = novoLogin as {
           usuário?: Usuário | null;
-          nome?: string;
-          foto?: string;
         };
-        if (configurado.usuário) {
-          usuário = configurado.usuário;
-        } else if (configurado.nome) {
-          usuário = { nome: configurado.nome, foto: configurado.foto };
-        }
+        usuário = configurado.usuário ?? null;
       }
     }
   }
