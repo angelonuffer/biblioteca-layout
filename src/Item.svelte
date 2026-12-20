@@ -3,6 +3,7 @@
   import FloppyDiskIcon from 'phosphor-svelte/lib/FloppyDiskIcon';
   import XIcon from 'phosphor-svelte/lib/XIcon';
   import CampoComponent from './Campo.svelte';
+  import Tooltip from './Tooltip.svelte';
   import type { Campo } from './Campo.svelte';
 
   let {
@@ -58,19 +59,43 @@
   {#if item}
     <div class="ações">
       {#if editando}
-        <button type="button" class="botao-secundário" onclick={cancelarEdição}>
-          <XIcon size={18} weight="bold" aria-hidden="true" />
-          <span>Cancelar</span>
-        </button>
-        <button type="submit" form="form-item" class="botao-primário">
-          <FloppyDiskIcon size={18} weight="bold" aria-hidden="true" />
-          <span>Salvar</span>
-        </button>
+        <Tooltip texto="Cancelar" posicao="abaixo">
+          {#snippet crianças()}
+            <button
+              type="button"
+              class="botao-secundário botao-ação"
+              aria-label="Cancelar"
+              onclick={cancelarEdição}
+            >
+              <XIcon size={18} weight="bold" aria-hidden="true" />
+            </button>
+          {/snippet}
+        </Tooltip>
+        <Tooltip texto="Salvar" posicao="abaixo">
+          {#snippet crianças()}
+            <button
+              type="submit"
+              form="form-item"
+              class="botao-primário botao-ação"
+              aria-label="Salvar"
+            >
+              <FloppyDiskIcon size={18} weight="bold" aria-hidden="true" />
+            </button>
+          {/snippet}
+        </Tooltip>
       {:else}
-        <button type="button" class="botao-primário botao-editar" onclick={iniciarEdição}>
-          <PencilSimpleIcon size={18} weight="bold" aria-hidden="true" />
-          <span>Editar item</span>
-        </button>
+        <Tooltip texto="Editar item" posicao="abaixo">
+          {#snippet crianças()}
+            <button
+              type="button"
+              class="botao-primário botao-editar"
+              aria-label="Editar item"
+              onclick={iniciarEdição}
+            >
+              <PencilSimpleIcon size={18} weight="bold" aria-hidden="true" />
+            </button>
+          {/snippet}
+        </Tooltip>
       {/if}
     </div>
   {/if}
@@ -173,10 +198,16 @@
   }
 
   .detalhe .botao-editar {
-    width: auto;
+    position: relative;
+    width: 42px;
+    padding: 0;
     margin-left: auto;
   }
 
+  .detalhe .botao-ação {
+    width: 42px;
+    padding: 0;
+  }
 
   @media (max-width: 700px) {
     .detalhe {

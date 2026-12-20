@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { Component } from 'svelte';
+  import Tooltip from './Tooltip.svelte';
 
   let {
     seções = [],
@@ -94,31 +95,38 @@
   ></span>
   {#each seções as seção}
     {@const Ícone = seção.ícone}
-    <button
-      type="button"
-      class="botao-secao"
-      class:selecionada={!perfilAtivo && seção.título === seçãoSelecionada}
-      onclick={() => selecionarSeção(seção.título)}
-      aria-label={seção.título}
-      aria-current={!perfilAtivo && seção.título === seçãoSelecionada ? 'page' : undefined}
-      data-título={seção.título}
-    >
-      {#if Ícone}
-        <Ícone
-          size={20}
-          weight={!perfilAtivo && seção.título === seçãoSelecionada ? 'fill' : 'regular'}
-        />
-      {/if}
-      <span class="rótulo-secao">{seção.título}</span>
-    </button>
+    <Tooltip texto={seção.título}>
+      {#snippet crianças()}
+        <button
+          type="button"
+          class="botao-secao"
+          class:selecionada={!perfilAtivo && seção.título === seçãoSelecionada}
+          onclick={() => selecionarSeção(seção.título)}
+          aria-label={seção.título}
+          aria-current={!perfilAtivo && seção.título === seçãoSelecionada ? 'page' : undefined}
+        >
+          {#if Ícone}
+            <Ícone
+              size={20}
+              weight={!perfilAtivo && seção.título === seçãoSelecionada ? 'fill' : 'regular'}
+            />
+          {/if}
+          <span class="rótulo-secao">{seção.título}</span>
+        </button>
+      {/snippet}
+    </Tooltip>
   {/each}
   {#if login}
-    <button type="button" class="login-desktop" class:selecionada={perfilAtivo} aria-label={`Login: ${login.nome}`} aria-pressed={perfilAtivo} data-nome={login.nome} onclick={aoSelecionarPerfil}>
-      {#if login.foto}
-        <img src={login.foto} alt="" />
-      {/if}
-      <span>{login.nome}</span>
-    </button>
+    <Tooltip texto={login.nome}>
+      {#snippet crianças()}
+        <button type="button" class="login-desktop" class:selecionada={perfilAtivo} aria-label={`Login: ${login.nome}`} aria-pressed={perfilAtivo} onclick={aoSelecionarPerfil}>
+          {#if login.foto}
+            <img src={login.foto} alt="" />
+          {/if}
+          <span>{login.nome}</span>
+        </button>
+      {/snippet}
+    </Tooltip>
   {/if}
 </nav>
 
@@ -131,6 +139,14 @@
     flex-direction: column;
     align-items: flex-start;
     gap: 8px;
+  }
+
+  .navegacao :global(.tooltip) {
+    flex: 0 0 2.75rem;
+  }
+
+  .navegacao :global(.tooltip:has(.login-desktop)) {
+    margin-top: auto;
   }
 
   .login-desktop {
@@ -158,34 +174,6 @@
 
   .login-desktop span {
     display: none;
-  }
-
-  .login-desktop::after {
-    content: attr(data-nome);
-    position: absolute;
-    left: calc(100% + 8px);
-    top: 50%;
-    z-index: 40;
-    transform: translate(-4px, -50%);
-    width: max-content;
-    max-width: 12rem;
-    padding: 0.375rem 0.5rem;
-    border-radius: 6px;
-    background-color: var(--cor-superficie-elevada);
-    color: var(--cor-texto);
-    font-size: 0.75rem;
-    line-height: 1rem;
-    opacity: 0;
-    pointer-events: none;
-    transition:
-      opacity 140ms ease,
-      transform 140ms ease;
-  }
-
-  .login-desktop:hover::after,
-  .login-desktop:focus-visible::after {
-    opacity: 1;
-    transform: translate(0, -50%);
   }
 
   .login-desktop:focus-visible {
@@ -268,34 +256,6 @@
     transform: scale(1.08);
   }
 
-  .botao-secao::after {
-    content: attr(data-título);
-    position: absolute;
-    left: calc(100% + 8px);
-    top: 50%;
-    z-index: 10;
-    transform: translate(-4px, -50%);
-    width: max-content;
-    max-width: 12rem;
-    padding: 0.375rem 0.5rem;
-    border-radius: 6px;
-    font-size: 0.75rem;
-    line-height: 1rem;
-    background-color: var(--cor-superficie-elevada);
-    color: var(--cor-texto);
-    opacity: 0;
-    pointer-events: none;
-    transition:
-      opacity 140ms ease,
-      transform 140ms ease;
-  }
-
-  .botao-secao:hover::after,
-  .botao-secao:focus-visible::after {
-    opacity: 1;
-    transform: translate(0, -50%);
-  }
-
   .botao-secao:focus-visible {
     outline: 2px solid currentColor;
     outline-offset: 2px;
@@ -318,6 +278,10 @@
       box-sizing: border-box;
       background: var(--cor-fundo);
       border-top: 1px solid var(--cor-borda-fraca);
+    }
+
+    .navegacao :global(.tooltip:has(.login-desktop)) {
+      display: none;
     }
 
     .login-desktop {
@@ -362,10 +326,6 @@
       background: transparent;
     }
 
-    .botao-secao::after {
-      display: none;
-    }
-
     .rótulo-secao {
       display: block;
       font-size: 0.6875rem;
@@ -377,8 +337,7 @@
   @media (prefers-reduced-motion: reduce) {
     .indicador-secao,
     .botao-secao,
-    .botao-secao :global(svg),
-    .botao-secao::after {
+    .botao-secao :global(svg) {
       transition: none;
       animation: none;
     }
