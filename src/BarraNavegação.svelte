@@ -172,7 +172,7 @@
     padding: 0.375rem 0.5rem;
     border-radius: 6px;
     background-color: var(--cor-superficie-elevada);
-    color: inherit;
+    color: var(--cor-texto);
     font-size: 0.75rem;
     line-height: 1rem;
     opacity: 0;
@@ -260,7 +260,7 @@
 
   .botao-secao:hover,
   .botao-secao:focus-visible {
-    background-color: color-mix(in srgb, var(--cor-primaria) 10%, transparent);
+    background-color: var(--cor-superficie-secundaria);
   }
 
   .botao-secao:hover :global(svg),
@@ -282,6 +282,7 @@
     font-size: 0.75rem;
     line-height: 1rem;
     background-color: var(--cor-superficie-elevada);
+    color: var(--cor-texto);
     opacity: 0;
     pointer-events: none;
     transition:
