@@ -47,7 +47,6 @@ import MúsicaIcon from 'phosphor-svelte/lib/MusicNoteIcon';
 
 export default {
   título: 'Minha biblioteca',
-  seçãoSelecionada: 'Músicas',
   corPrimária: '#6366f1',
   login: {
     nome: 'Usuário',
@@ -92,7 +91,6 @@ No ponto de entrada, a configuração é montada junto ao componente:
 | --- | --- | --- | --- |
 | `título` | `string` | `''` | Título exibido no cabeçalho. |
 | `seções` | `Seção[]` | `[]` | Coleções exibidas na navegação e na lista. |
-| `seçãoSelecionada` | `string` | `''` | Título da seção inicialmente selecionada. |
 | `corPrimária` | `string` | `'#6366f1'` | Cor usada para seleção, indicador e controles ativos. |
 | `login` | `{ nome: string; foto?: string } \| null` | `null` | Informações do login exibidas no rodapé da navegação no desktop e no canto direito do título no mobile. |
 

@@ -13,7 +13,6 @@
   let {
     título = '',
     seções = [],
-    seçãoSelecionada = '',
     corPrimária = '#6366f1',
     login = $bindable(null)
   }: {
@@ -32,7 +31,6 @@
         [key: string]: unknown;
       }[];
     }[];
-    seçãoSelecionada?: string;
     corPrimária?: string;
     login?: {
       nome?: string;
@@ -55,6 +53,7 @@
     foto?: string;
   };
 
+  let seçãoSelecionada = $state('');
   let configuraçãoLogin = $derived(login);
   let usuário = $state<Usuário | null>(null);
   let opções = $derived(configuraçãoLogin?.opções ?? []);
@@ -127,6 +126,7 @@
         foto: configuraçãoLogin.foto,
       };
     }
+    seçãoSelecionada = seções[0]?.título ?? '';
     atualizarPelaUrl();
     window.addEventListener('popstate', atualizarPelaUrl);
 

@@ -13,7 +13,6 @@ describe('BibliotecaLayout', () => {
   it('seleciona seções e atualiza a rota', async () => {
     render(BibliotecaLayout, {
       título: 'Minha biblioteca',
-      seçãoSelecionada: 'Músicas',
       login: { nome: 'Usuário', foto: '/favicon.svg' },
       seções: [
         {
@@ -30,6 +29,12 @@ describe('BibliotecaLayout', () => {
         },
       ],
     });
+
+    expect(screen.getByRole('button', { name: 'Músicas' })).toHaveAttribute(
+      'aria-current',
+      'page'
+    );
+    expect(screen.getByText('Imagine')).toBeInTheDocument();
 
     await fireEvent.click(screen.getByRole('button', { name: 'Filmes' }));
 
